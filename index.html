@@ -46,9 +46,8 @@
         <div>
           <span class="eyebrow">BUILD SIMULATOR</span>
           <h2>Choose the shape of the daemon.</h2>
-          <p>Pick a daemon and a build doctrine for a recommended path, or switch to manual mode and let the system grade your choices.</p>
+          <p>Progress from level 1 to 10. Each level adds one stat point and can unlock one move. Choose a doctrine or design your own path.</p>
         </div>
-        <div class="sigil" aria-hidden="true">⌁</div>
       </div>
 
       <div class="grid two">
@@ -98,9 +97,37 @@
     <section id="page-data" class="page ritual-page" data-ritual="DATA // MEMORY">
       <section class="panel">
         <div class="panel-head"><h2>POWER DATABASE</h2><span id="recordCount" class="chip">0 RECORDS</span></div>
-        <input id="searchBox" type="search" placeholder="Filter daemon, power, ability, category…" />
-        <div class="table-wrap"><table id="dataTable"><thead><tr><th>Daemon</th><th>Level</th><th>Power</th><th>Abilities</th><th>Category</th></tr></thead><tbody></tbody></table></div>
+        <div class="data-controls">
+          <input id="searchBox" type="search" placeholder="Filter daemon, level, power or ability…" />
+          <button id="dataSyncBtn" class="primary" type="button">↻ UPDATE FROM SPREADSHEET</button>
+        </div>
+        <div class="data-meta-row">
+          <span id="dataSyncStatus" class="muted" aria-live="polite">Source: Daemon Powers · manual edits protected during sync.</span>
+          <span id="dataAuthState" class="chip">READ ONLY</span>
+        </div>
+        <div id="dataLoginBar" class="data-login-bar">
+          <input id="dataUsername" autocomplete="username" placeholder="Nanchon username" aria-label="Nanchon username" />
+          <input id="dataPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Nanchon password" />
+          <button id="dataSignInBtn" class="nav-btn" type="button">ADMIN SIGN IN</button>
+          <button id="dataSignOutBtn" class="nav-btn hidden" type="button">SIGN OUT</button>
+          <span id="dataLoginMessage" class="muted"></span>
+        </div>
+        <div class="table-wrap"><table id="dataTable"><thead><tr><th>Daemon</th><th>Level</th><th>Power</th><th>Abilities</th><th>Category</th><th>Edit</th></tr></thead><tbody></tbody></table></div>
       </section>
+      <dialog id="dataEditDialog" class="rh-dialog">
+        <div class="rh-dialog-heading">
+          <div><span class="eyebrow">LOCAL RECORD OVERRIDE</span><h3 id="dataEditTitle">EDIT LEVEL</h3></div>
+          <button id="dataEditClose" class="nav-btn" type="button">✕</button>
+        </div>
+        <p class="muted">Changes save to the database and are kept when the source spreadsheet is refreshed.</p>
+        <form id="dataEditForm">
+          <div id="dataEditPowerFields"></div>
+          <div class="form-actions">
+            <button id="dataEditSave" class="primary" type="submit">SAVE 3 POWER SLOTS</button>
+            <span id="dataEditStatus" class="muted" aria-live="polite"></span>
+          </div>
+        </form>
+      </dialog>
     </section>
 
     <section id="page-vault" class="page ritual-page" data-ritual="VAULT // SEALED">
@@ -110,7 +137,6 @@
           <h2>The Vault</h2>
           <p>Track daemon stock and net items, their ages, how many are available, and who logged each entry.</p>
         </div>
-        <div class="sigil" aria-hidden="true">⌬</div>
       </div>
 
       <div class="vault-layout">
@@ -190,6 +216,8 @@
   <footer>RAISING HELL // THE NET IS OUR OCEAN</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="src/config.js"></script>
+  <script src="src/build-engine.js"></script>
   <script src="src/app.js"></script>
+  <script src="src/data-admin.js"></script>
 </body>
 </html>
