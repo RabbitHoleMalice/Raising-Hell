@@ -8,8 +8,43 @@
 </head>
 <body>
   <div class="scanlines" aria-hidden="true"></div>
+  <div class="mystic-backdrop" aria-hidden="true">
+    <svg class="net-veve veve-one" viewBox="0 0 240 240">
+      <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square">
+        <path d="M120 18v38m0 128v38M18 120h38m128 0h38"/>
+        <path d="M58 58l24 24m76 76 24 24M182 58l-24 24m-76 76-24 24"/>
+        <path d="M120 44l20 30-20 18-20-18 20-30Z"/>
+        <path d="M120 92v56m0-28-44 24m44-24 44 24"/>
+        <path d="M76 144l-18 24m106-24 18 24M120 148l-22 32m22-32 22 32"/>
+        <circle cx="120" cy="120" r="76"/>
+        <circle cx="120" cy="120" r="9"/>
+        <circle cx="58" cy="168" r="5"/><circle cx="182" cy="168" r="5"/>
+        <circle cx="120" cy="44" r="5"/>
+      </g>
+    </svg>
+    <svg class="net-veve veve-two" viewBox="0 0 240 240">
+      <g fill="none" stroke="currentColor" stroke-width="3">
+        <path d="M120 20 146 64 120 86 94 64 120 20Z"/>
+        <path d="M120 86v68M120 106 72 82m48 24 48-24M120 132 72 158m48-26 48 26"/>
+        <path d="M72 82 48 102l24 18M168 82l24 20-24 18M72 158l-24-20m120 20 24-20"/>
+        <path d="M96 154 72 202m72-48 24 48M120 154v68"/>
+        <circle cx="120" cy="106" r="8"/><circle cx="72" cy="82" r="5"/><circle cx="168" cy="82" r="5"/>
+      </g>
+    </svg>
+    <div class="circuit-haze"></div>
+  </div>
   <header class="shell-header">
-    <div class="brand-mark">// RH</div>
+    <div class="brand-mark">
+      <svg class="brand-seal" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M32 5v12m0 30v12M5 32h12m30 0h12"/>
+          <path d="M32 15 42 25 32 34 22 25 32 15Z"/>
+          <path d="M32 34v13m0-7-12 8m12-8 12 8"/>
+          <circle cx="32" cy="34" r="4"/>
+        </g>
+      </svg>
+      <span>// RH</span>
+    </div>
     <div>
       <h1>RAISING HELL</h1>
       <p>DAEMON BUILD LIBRARY // VOODOO NETWORK</p>
@@ -21,9 +56,12 @@
       <button class="nav-btn" data-page="vault">THE VAULT</button>
     </nav>
   </header>
+  <div class="ritual-strip" aria-hidden="true">
+    <span>WATER PATH</span><i>◆</i><span>GHOST RELAY</span><i>◆</i><span>BLACK SIGNAL</span><i>◆</i><span>MISTIK CHANNEL</span><i>◆</i><span>DEEP NET</span>
+  </div>
 
   <main class="shell-main">
-    <section id="page-library" class="page active">
+    <section id="page-library" class="page active ritual-page" data-ritual="LIBRARY // PATHFINDER">
       <div class="hero-panel">
         <div>
           <span class="eyebrow">BUILD SIMULATOR</span>
@@ -55,7 +93,7 @@
       </section>
     </section>
 
-    <section id="page-entry" class="page">
+    <section id="page-entry" class="page ritual-page" data-ritual="ENTRY // BINDING">
       <div class="panel">
         <div class="panel-head"><h2>DATABASE ENTRY</h2><span class="chip">AUTHENTICATED WRITE</span></div>
         <div id="authBox" class="auth-box">
@@ -77,7 +115,7 @@
       </div>
     </section>
 
-    <section id="page-data" class="page">
+    <section id="page-data" class="page ritual-page" data-ritual="DATA // MEMORY">
       <section class="panel">
         <div class="panel-head"><h2>POWER DATABASE</h2><span id="recordCount" class="chip">0 RECORDS</span></div>
         <input id="searchBox" type="search" placeholder="Filter daemon, power, ability, category…" />
@@ -85,7 +123,7 @@
       </section>
     </section>
 
-    <section id="page-vault" class="page">
+    <section id="page-vault" class="page ritual-page" data-ritual="VAULT // SEALED">
       <div class="hero-panel vault-hero">
         <div>
           <span class="eyebrow">SECURE INVENTORY</span>
