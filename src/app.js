@@ -131,14 +131,26 @@
 
   function renderData(){
     const q=$('searchBox').value.toLowerCase();
-    const data=powers.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
-    $('recordCount').textContent=`${data.filter(x=>x.power_name).length} POWERS / ${levels.length} LEVELS`;
-    document.querySelector('#dataTable tbody').innerHTML=data.filter(r=>r.power_name).map(r=>`<tr><td>${esc(r.daemon_name)}</td><td>${r.level}</td><td>${esc(r.power_name)}</td><td>${esc(r.abilities||'')}</td><td>${esc(r.category||'UNCLASSIFIED')}</td></tr>`).join('');
+    const rows=powers.filter(r=>r.power_name).map(r=>({...r,placeholder:false}));
+    for(const l of levels){
+      if(!rows.some(p=>p.daemon_name===l.daemon_name&&Number(p.level)===Number(l.level)))
+        rows.push({daemon_name:l.daemon_name,level:l.level,power_name:'',abilities:'',category:'',placeholder:true});
+    }
+    rows.sort((a,b)=>a.daemon_name.localeCompare(b.daemon_name)||a.level-b.level||(a.slot||0)-(b.slot||0));
+    const data=rows.filter(r=>[r.daemon_name,r.level,r.power_name,r.abilities,r.category].join(' ').toLowerCase().includes(q));
+    $('recordCount').textContent=`${powers.filter(x=>x.power_name).length} POWERS / ${levels.length} LEVELS`;
+    document.querySelector('#dataTable tbody').innerHTML=data.map(r=>`<tr>
+      <td>${esc(r.daemon_name)}</td><td>${r.level}</td>
+      <td>${r.placeholder?'<span class="muted">Move pending</span>':esc(r.power_name)}</td>
+      <td>${esc(r.abilities||'')}</td><td>${esc(r.category||'Unclassified')}</td>
+      <td><button class="nav-btn data-edit-btn" type="button" data-edit-daemon="${esc(r.daemon_name)}" data-edit-level="${Number(r.level)}">EDIT</button></td>
+    </tr>`).join('');
   }
 
   function levelCard(level,content){ return `<div class="level-card"><strong>LEVEL ${level}</strong><div>${content}</div></div>`; }
 
   function renderRecommended(daemon,doctrine){
+    if(window.RHBuild){window.RHBuild.recommend(daemon,doctrine);return;}
     const result=recommendPath(daemon,doctrine);
     $('buildPath').classList.remove('empty');
     $('buildPath').innerHTML=result.picks.map(p=>levelCard(p.level,`<div class="power-choice"><div class="name">${esc(p.power_name)}</div><div>${esc(p.abilities||'Ability details pending')}</div><div class="meta">${esc(p.category||'UNCLASSIFIED')}</div></div>`)).join('') || 'No populated powers are available for this daemon yet.';
@@ -148,6 +160,7 @@
   }
 
   function renderManual(daemon){
+    if(window.RHBuild){window.RHBuild.manual(daemon);return;}
     const ls=levels.filter(l=>l.daemon_name===daemon).sort((a,b)=>a.level-b.level);
     $('buildPath').classList.remove('empty');
     $('buildPath').innerHTML=ls.map(l=>{
@@ -197,6 +210,7 @@
   });
   $('analyzeBtn').addEventListener('click',()=>{
     const ids=[...document.querySelectorAll('.manual-select')].map(s=>s.value).filter(Boolean);
+    if(window.RHBuild){window.RHBuild.analyzeManual();return;}
     renderAnalysis(ids.map(id=>powers.find(p=>String(p.id)===String(id))).filter(Boolean));
   });
   $('searchBox').addEventListener('input',renderData);
@@ -417,8 +431,10 @@
     if(profileRes.data?.length) buildProfiles=profileRes.data.map(p=>({name:p.name,description:p.description,weights:p.weights}));
     if(synergyRes.data?.length) synergyRules=synergyRes.data.map(r=>({a:r.category_a,b:r.category_b,bonus:Number(r.bonus),doctrine:r.doctrine_name,reason:r.rationale}));
     renderProfiles(); populateDaemons(); renderData();
+    if(window.RHBuild)window.RHBuild.setData({levels,powers,profiles:buildProfiles,rules:synergyRules});
     $('analysisOutput').textContent='Choose a daemon and build doctrine, or switch to manual mode.';
   }
 
+  window.RaisingHellApp={client,getAdminState,refresh:loadData,getData:()=>({levels,powers,buildProfiles,synergyRules})};
   loadData(); updateAuthUI(); updateVaultAuthUI(); loadVault();
 })();
