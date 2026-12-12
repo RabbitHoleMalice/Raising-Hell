@@ -54,3 +54,6 @@ Public site target:
 `https://rabbitholemalice.github.io/Raising-Hell/`
 
 The frontend contains no service-role or secret key. Only the Supabase publishable key is used client-side; RLS and authenticated RPCs protect writes.
+
+## Attribution
+Project source/creator attribution: `jⒶ883rw0c%7C<`
