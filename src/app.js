@@ -50,7 +50,10 @@
   document.querySelectorAll('.nav-btn[data-page]').forEach(btn => btn.addEventListener('click', () => {
     document.querySelectorAll('.nav-btn[data-page]').forEach(b => b.classList.toggle('active', b === btn));
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${btn.dataset.page}`));
+    document.body.dataset.page = btn.dataset.page;
   }));
+
+  document.body.dataset.page = 'library';
 
   const categoryOptions = ['', 'Hit','Weaken','Guard','Heal','Wall','Boost','Control'];
   const powerFields = $('powerFields');
