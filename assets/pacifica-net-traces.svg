@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" fill="none" aria-hidden="true"><g stroke="#5fd9b6" stroke-linecap="square" stroke-linejoin="bevel">
+<g stroke-width="1.7" opacity=".27"><path d="M0 119h73l45 45h84l35-35h94m769 120h-78l-47-47h-71l-34 34h-113M0 473h83l48-48h122l68-68h77m702 99h-104l-47 47h-63l-45-45h-73"/>
+<path d="M137 0v90l41 41h101m-44 0 41 41v85m575-257v70l-32 32h-86m68 0-46 46v98M169 700v-81l35-35h86m641 116v-84l-32-32h-96"/>
+<path d="M26 286h89l42 42 64-64h90M1089 338h-92l-55-55-78 78h-94m-489-186 60 60m437-33-62 62"/>
+</g>
+<g stroke-width="2.5" opacity=".33"><circle cx="237" cy="129" r="6"/><circle cx="867" cy="237" r="6"/><circle cx="398" cy="357" r="5"/><circle cx="769" cy="457" r="5"/><path d="m241 350 17-17 17 17-17 17zm615-217 19-19 19 19-19 19zm-481 411 12-12 12 12-12 12z"/></g>
+<g stroke-width="1.1" opacity=".4"><path d="M355 35v101m0 0 21 22-21 22-21-22 21-22m391 400v121m0 0 21 21-21 21-21-21 21-21"/>
+<path d="m519 65 11 21-11 21-11-21 11-21Zm63 414 21 20-21 21-21-21 21-20Z"/>
+<path d="M520 120v122m0 0-58 38m58-38 59 38m-59-48-30 43m30-43 30 43M520 294v138M471 328h98m-50-60v30"/>
+<circle cx="519" cy="243" r="51" stroke-dasharray="7 17"/>
+</g>
+<g stroke-width="1.4" opacity=".22"><path d="M22 25h108m-82 25h85M965 630h110m-95 29h95M23 630h65l23-23m987-555h-57l-22 22"/></g></g></svg>
