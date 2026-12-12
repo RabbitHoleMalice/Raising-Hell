@@ -5,6 +5,7 @@
 
   let powers = [];
   let levels = [];
+  let vaultEntries = [];
   let buildProfiles = [
     {name:'Strong Offense', description:'Direct damage with boosts and setup pressure.', weights:{Hit:5,Boost:3,Weaken:2,Control:1,Guard:0,Heal:0,Wall:0}},
     {name:'Strong Defense', description:'Survival through guarding, recovery and barriers.', weights:{Guard:5,Heal:4,Wall:4,Control:1,Hit:0,Boost:0,Weaken:0}},
@@ -210,7 +211,7 @@
     await updateAuthUI();
   });
   $('signOutBtn').addEventListener('click',async()=>{if(client)await client.auth.signOut();await updateAuthUI();});
-  if(client)client.auth.onAuthStateChange(()=>updateAuthUI());
+  if(client)client.auth.onAuthStateChange(()=>{ updateAuthUI(); updateVaultAuthUI(); loadVault(); });
 
   $('entryForm').addEventListener('submit',async e=>{
     e.preventDefault(); const status=$('entryStatus');
@@ -226,6 +227,159 @@
     });
     if(writeErr){status.textContent=writeErr.message;return;}
     status.textContent='Entry committed.'; e.target.reset(); await loadData();
+  });
+
+
+  function vaultGroupKey(row, mode){
+    if(mode==='item'){
+      return row.net_item ? `ITEM // ${row.net_item}` : `DAEMON // ${row.daemon || 'None'}`;
+    }
+    return row.daemon && row.daemon!=='None' ? `DAEMON // ${row.daemon}` : `ITEM // ${row.net_item || 'Unspecified'}`;
+  }
+
+  function vaultSecondary(row, mode){
+    if(mode==='item'){
+      return row.daemon && row.daemon!=='None' ? `Daemon: ${row.daemon}` : '';
+    }
+    return row.net_item ? `Net Item: ${row.net_item}` : '';
+  }
+
+  function renderVault(){
+    const tableWrap=$('vaultTableWrap'), locked=$('vaultLocked');
+    const groupMode=$('vaultGroupBy').value;
+    const q=$('vaultSearch').value.trim().toLowerCase();
+    const filtered=vaultEntries.filter(r=>[r.name,r.daemon,r.net_item,r.age,r.item_number,r.entered_by_name].join(' ').toLowerCase().includes(q));
+    filtered.sort((a,b)=>{
+      const ga=vaultGroupKey(a,groupMode).toLowerCase(), gb=vaultGroupKey(b,groupMode).toLowerCase();
+      return ga.localeCompare(gb) || Number(a.age)-Number(b.age) || String(a.name).localeCompare(String(b.name));
+    });
+
+    const groups=new Map();
+    for(const row of filtered){
+      const key=vaultGroupKey(row,groupMode);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(row);
+    }
+
+    const body=[];
+    for(const [key,rows] of groups){
+      const total=rows.reduce((sum,r)=>sum+Number(r.item_number||0),0);
+      body.push(`<tr class="vault-group-row"><td colspan="5">${esc(key)}<span class="vault-group-total">TOTAL AVAILABLE // ${total}</span></td></tr>`);
+      for(const r of rows){
+        const secondary=vaultSecondary(r,groupMode);
+        const when=r.created_at ? new Date(r.created_at).toLocaleString() : '';
+        body.push(`<tr><td><strong>${esc(r.name)}</strong>${secondary?`<div class="meta">${esc(secondary)}</div>`:''}</td><td>${Number(r.age)}</td><td>${Number(r.item_number)}</td><td>${esc(r.entered_by_name||'unknown')}</td><td>${esc(when)}</td></tr>`);
+      }
+    }
+
+    document.querySelector('#vaultTable tbody').innerHTML=body.join('');
+    const totalAvailable=filtered.reduce((sum,r)=>sum+Number(r.item_number||0),0);
+    $('vaultCount').textContent=`${filtered.length} RECORDS`;
+    $('vaultSummary').textContent=`${totalAvailable} total available // grouped by ${groupMode==='item'?'Net Item':'Daemon'}`;
+    locked.classList.add('hidden');
+    tableWrap.classList.remove('hidden');
+  }
+
+  async function loadVault(){
+    if(!client)return;
+    const {data:{session}}=await client.auth.getSession();
+    if(!session){
+      vaultEntries=[];
+      $('vaultCount').textContent='LOCKED';
+      $('vaultSummary').textContent='Sign in to access inventory.';
+      $('vaultLocked').textContent='Sign in on the right to view The Vault.';
+      $('vaultLocked').classList.remove('hidden');
+      $('vaultTableWrap').classList.add('hidden');
+      return;
+    }
+    const {data,error}=await client.from('raising_hell_vault_entries').select('*').order('created_at',{ascending:false});
+    if(error){
+      $('vaultLocked').textContent='Vault read failed: '+error.message;
+      $('vaultLocked').classList.remove('hidden');
+      $('vaultTableWrap').classList.add('hidden');
+      return;
+    }
+    vaultEntries=data||[];
+    renderVault();
+  }
+
+  async function updateVaultAuthUI(){
+    if(!client){
+      $('vaultAuthState').textContent='DATABASE NOT CONNECTED';
+      $('vaultAuthDetail').textContent='Supabase is unavailable.';
+      return;
+    }
+    const state=await getAdminState();
+    const username=state.user?.user_metadata?.username || state.user?.email?.split('@')[0] || 'user';
+    $('vaultAuthState').textContent=!state.signed?'LOGIN REQUIRED':state.admin?'VAULT WRITE ACCESS':'VAULT READ ACCESS';
+    $('vaultAuthDetail').textContent=!state.signed
+      ? 'Use the same Nanchon username and password.'
+      : state.admin
+        ? `Signed in as ${username}. New entries will be attributed automatically.`
+        : `Signed in as ${username}. You may view The Vault, but Raising Hell admin access is required to add entries.`;
+    $('vaultUsername').classList.toggle('hidden',state.signed);
+    $('vaultPassword').classList.toggle('hidden',state.signed);
+    $('vaultAuthBtn').classList.toggle('hidden',state.signed);
+    $('vaultSignOutBtn').classList.toggle('hidden',!state.signed);
+    document.querySelectorAll('#vaultForm input,#vaultForm select,#vaultForm button').forEach(el=>el.disabled=!state.admin);
+  }
+
+  $('vaultGroupBy').addEventListener('change',()=>renderVault());
+  $('vaultSearch').addEventListener('input',()=>renderVault());
+
+  $('vaultAuthBtn').addEventListener('click',async()=>{
+    if(!client)return;
+    const username=$('vaultUsername').value.trim().toLowerCase();
+    const password=$('vaultPassword').value;
+    if(!username||!password){ $('vaultAuthDetail').textContent='Enter your Nanchon username and password.'; return; }
+    $('vaultAuthDetail').textContent='Authenticating…';
+    const email=username.includes('@')?username:`${username}@nanchon.invalid`;
+    const {error}=await client.auth.signInWithPassword({email,password});
+    if(error){ $('vaultAuthDetail').textContent='Login failed. Check your Nanchon username and password.'; return; }
+    $('vaultPassword').value='';
+    await updateAuthUI();
+    await updateVaultAuthUI();
+    await loadVault();
+  });
+
+  $('vaultSignOutBtn').addEventListener('click',async()=>{
+    if(client)await client.auth.signOut();
+    await updateAuthUI();
+    await updateVaultAuthUI();
+    await loadVault();
+  });
+
+  $('vaultForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const status=$('vaultStatus');
+    if(!client){status.textContent='Database is unavailable.';return;}
+    const auth=await getAdminState();
+    if(!auth.signed){status.textContent='Sign in before writing.';return;}
+    if(!auth.admin){status.textContent='Raising Hell admin access is required.';return;}
+
+    const name=$('vaultName').value.trim();
+    const daemon=$('vaultDaemon').value;
+    const age=Number($('vaultAge').value);
+    const netItem=$('vaultNetItem').value.trim();
+    const itemNumber=Number($('vaultItemNumber').value);
+
+    if(daemon==='None'&&!netItem){status.textContent='Choose a daemon or enter a Net Item.';return;}
+    status.textContent='Writing…';
+    const {error}=await client.rpc('raising_hell_add_vault_entry',{
+      p_name:name,
+      p_daemon:daemon,
+      p_age:age,
+      p_net_item:netItem||null,
+      p_item_number:itemNumber
+    });
+    if(error){status.textContent=error.message;return;}
+
+    status.textContent='Vault entry committed.';
+    e.target.reset();
+    $('vaultDaemon').value='None';
+    $('vaultAge').value='0';
+    $('vaultItemNumber').value='1';
+    await loadVault();
   });
 
   async function loadData(){
@@ -247,5 +401,5 @@
     $('analysisOutput').textContent='Choose a daemon and build doctrine, or switch to manual mode.';
   }
 
-  loadData(); updateAuthUI();
+  loadData(); updateAuthUI(); updateVaultAuthUI(); loadVault();
 })();
