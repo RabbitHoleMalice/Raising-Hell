@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Raising Hell // Daemon Library</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="shell-header">
+    <div class="brand-mark">// RH</div>
+    <div>
+      <h1>RAISING HELL</h1>
+      <p>DAEMON BUILD LIBRARY // VOODOO NETWORK</p>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-page="library">LIBRARY</button>
+      <button class="nav-btn" data-page="entry">ENTRY</button>
+      <button class="nav-btn" data-page="data">DATA</button>
+    </nav>
+  </header>
+
+  <main class="shell-main">
+    <section id="page-library" class="page active">
+      <div class="hero-panel">
+        <div>
+          <span class="eyebrow">BUILD SIMULATOR</span>
+          <h2>Choose the shape of the daemon.</h2>
+          <p>Pick a daemon and a build doctrine for a recommended path, or switch to manual mode and let the system grade your choices.</p>
+        </div>
+        <div class="sigil" aria-hidden="true">⌁</div>
+      </div>
+
+      <div class="grid two">
+        <section class="panel">
+          <h3>BUILD PARAMETERS</h3>
+          <label>Daemon Type<select id="daemonSelect"><option value="">Select daemon…</option></select></label>
+          <label>Build Mode<select id="modeSelect"><option value="recommended">Recommended</option><option value="manual">Manual</option></select></label>
+          <label id="categoryWrap">Build Category<select id="buildCategory"><option value="">Select doctrine…</option></select></label>
+          <button id="generateBtn" class="primary">GENERATE PATH</button>
+        </section>
+
+        <section class="panel" id="analysisPanel">
+          <h3>ANALYSIS</h3>
+          <div id="analysisOutput" class="terminal-copy muted">Awaiting build parameters.</div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head"><h3>LEVEL PATH</h3><span id="pathStatus" class="chip">NO BUILD</span></div>
+        <div id="buildPath" class="build-path empty">Select a daemon to begin.</div>
+        <button id="analyzeBtn" class="primary hidden">ANALYZE MANUAL BUILD</button>
+      </section>
+    </section>
+
+    <section id="page-entry" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>DATABASE ENTRY</h2><span class="chip">AUTHENTICATED WRITE</span></div>
+        <div id="authBox" class="auth-box">
+          <div><strong id="authState">ADMIN LOGIN REQUIRED</strong><div class="muted" id="authDetail">Use the same username and password you use for Nanchon.</div></div>
+          <div class="auth-actions"><input id="authUsername" autocomplete="username" placeholder="Nanchon username" /><input id="authPassword" type="password" autocomplete="current-password" placeholder="password" /><button id="authBtn" type="button" class="primary">SIGN IN</button><button id="signOutBtn" type="button" class="nav-btn hidden">SIGN OUT</button></div>
+        </div>
+        <p class="muted">One entry represents one daemon at one level with up to three power choices. Blank power slots remain available for later completion.</p>
+        <form id="entryForm">
+          <div class="grid two">
+            <label>Level<input id="level" type="number" min="1" required /></label>
+            <label>Daemon<input id="daemon" type="text" placeholder="Ghost, Pyre, Frost…" required /></label>
+          </div>
+          <div id="powerFields"></div>
+          <div class="form-actions">
+            <button type="submit" class="primary">COMMIT ENTRY</button>
+            <span id="entryStatus" class="muted"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="page-data" class="page">
+      <section class="panel">
+        <div class="panel-head"><h2>POWER DATABASE</h2><span id="recordCount" class="chip">0 RECORDS</span></div>
+        <input id="searchBox" type="search" placeholder="Filter daemon, power, ability, category…" />
+        <div class="table-wrap"><table id="dataTable"><thead><tr><th>Daemon</th><th>Level</th><th>Power</th><th>Abilities</th><th>Category</th></tr></thead><tbody></tbody></table></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>RAISING HELL // THE NET IS OUR OCEAN</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/config.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
