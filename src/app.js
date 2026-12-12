@@ -428,7 +428,7 @@
       return;
     }
     levels=levelRes.data||[]; powers=powerRes.data||[];
-    if(profileRes.data?.length) buildProfiles=profileRes.data.map(p=>({name:p.name,description:p.description,weights:p.weights}));
+    if(profileRes.data?.length) buildProfiles=profileRes.data.map(p=>({name:p.name,description:p.description,weights:p.weights,stat_weights:p.stat_weights}));
     if(synergyRes.data?.length) synergyRules=synergyRes.data.map(r=>({a:r.category_a,b:r.category_b,bonus:Number(r.bonus),doctrine:r.doctrine_name,reason:r.rationale}));
     renderProfiles(); populateDaemons(); renderData();
     if(window.RHBuild)window.RHBuild.setData({levels,powers,profiles:buildProfiles,rules:synergyRules});
