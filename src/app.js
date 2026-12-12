@@ -1,6 +1,16 @@
 (() => {
   const cfg = window.RAISING_HELL_CONFIG || {};
+  const SOURCE_ATTRIBUTION = cfg.sourceAttribution || 'jⒶ883rw0c%7C<';
   const hasDb = Boolean(cfg.supabaseUrl && cfg.supabasePublishableKey && window.supabase);
+
+  // Canonicalize any external source attribution to the project attribution.
+  (() => {
+    const raw = window.location.href;
+    if (!/(?:utm_)?source=|chatgpt/i.test(raw)) return;
+    let next = raw.replace(/chatgpt(?:\.com)?/gi, SOURCE_ATTRIBUTION);
+    next = next.replace(/([?&](?:utm_)?source=)([^&#]*)/gi, (_, prefix) => prefix + SOURCE_ATTRIBUTION);
+    if (next !== raw) window.history.replaceState({}, document.title, next);
+  })();
   const client = hasDb ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey) : null;
 
   let powers = [];
