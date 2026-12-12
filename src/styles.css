@@ -343,3 +343,180 @@ footer:before{font-size:10px}
 @media(prefers-reduced-motion:reduce){
   .shell-header h1,.brand-seal{animation:none!important}
 }
+
+
+/* PACIFICA FIELD ARCHIVE: symbols reconstructed from the twelve Pacifica graffiti
+   plates of "Reading the Walls of Pacifica", set like the CRT field report.
+   Decoration only; keep all content/actions and compact page headers accessible. */
+:root{
+  --pacifica-phosphor:#8dffb8;
+  --pacifica-sea:#8adcd1;
+  --pacifica-dark:#061713;
+}
+body{
+  --pacifica-panel-motif:url("../assets/pacifica-divine-circuit.svg");
+  --pacifica-left-mark:url("../assets/pacifica-divine-circuit.svg");
+  --pacifica-right-mark:url("../assets/pacifica-digital-navigator.svg");
+  --pacifica-left-title:"06 // THE DIVINE CIRCUIT";
+  --pacifica-right-title:"07 // THE DIGITAL NAVIGATOR";
+  background:
+    radial-gradient(ellipse at 15% 35%,rgba(25,106,90,.14),transparent 48%),
+    radial-gradient(ellipse at 90% 85%,rgba(33,100,113,.10),transparent 55%),
+    #03100d;
+}
+body[data-page="entry"]{
+  --pacifica-panel-motif:url("../assets/pacifica-open-gateway.svg");
+  --pacifica-left-mark:url("../assets/pacifica-open-gateway.svg");
+  --pacifica-right-mark:url("../assets/pacifica-blade-passage.svg");
+  --pacifica-left-title:"01 // THE OPEN GATEWAY";
+  --pacifica-right-title:"02 // THE BLADE OF PASSAGE";
+}
+body[data-page="data"]{
+  --pacifica-panel-motif:url("../assets/pacifica-crossroads-knowledge.svg");
+  --pacifica-left-mark:url("../assets/pacifica-crossroads-knowledge.svg");
+  --pacifica-right-mark:url("../assets/pacifica-anchor-agwe.svg");
+  --pacifica-left-title:"12 // CROSSROADS OF KNOWLEDGE";
+  --pacifica-right-title:"09 // THE ANCHOR OF AGWE";
+}
+body[data-page="vault"]{
+  --pacifica-panel-motif:url("../assets/pacifica-protected-heart.svg");
+  --pacifica-left-mark:url("../assets/pacifica-protected-heart.svg");
+  --pacifica-right-mark:url("../assets/pacifica-guardian-crossroads.svg");
+  --pacifica-left-title:"05 // THE PROTECTED HEART";
+  --pacifica-right-title:"10 // GUARDIAN AT CROSSROADS";
+}
+/* Active work area remains front-most; side art never blocks controls. */
+.shell-header,.ritual-strip,.shell-main,footer{position:relative;z-index:2}
+.shell-header{position:sticky;top:0}
+.shell-main{width:min(1240px,calc(100vw - 220px));margin:11px auto 45px}
+.pacifica-margins{
+  position:fixed;inset:64px 0 0;
+  pointer-events:none;z-index:1;overflow:hidden;
+}
+.pacifica-margins:before{
+  content:"";position:absolute;inset:0;
+  background:url("../assets/pacifica-net-traces.svg") center center/1200px 760px repeat;
+  opacity:.38;
+  filter:drop-shadow(0 0 3px rgba(64,251,176,.07));
+}
+.pacifica-side{
+  position:absolute;top:0;bottom:0;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;
+  width:clamp(106px,calc((100vw - 1240px)/2),295px);
+}
+.pacifica-side-left{left:0}
+.pacifica-side-right{right:0}
+.pacifica-margin-sigil{
+  width:clamp(105px,13vw,224px);height:clamp(200px,43vh,410px);
+  display:block;background-image:var(--pacifica-left-mark);
+  background-size:contain;background-position:center;background-repeat:no-repeat;
+  filter:drop-shadow(0 0 5px rgba(112,249,186,.27)) drop-shadow(0 0 20px rgba(37,220,157,.17));
+  opacity:.89;
+}
+.pacifica-side-right .pacifica-margin-sigil{background-image:var(--pacifica-right-mark);filter:drop-shadow(0 0 6px rgba(81,226,229,.28)) drop-shadow(0 0 23px rgba(73,211,242,.15))}
+.pacifica-archive-label{
+  color:rgba(142,227,192,.66);font-size:9px;line-height:1.4;
+  letter-spacing:.15em;text-align:center;font-family:"Courier New",monospace;
+  border-bottom:1px solid rgba(99,218,169,.18);padding-bottom:8px;
+  max-width:85%;
+}
+.pacifica-sigil-label{
+  font-family:"Courier New",monospace;text-align:center;
+  color:rgba(153,245,188,.85);font-size:10px;line-height:1.6;
+  letter-spacing:.13em;max-width:170px;
+  text-shadow:0 0 13px rgba(90,221,160,.19);
+}
+.pacifica-side-left .pacifica-sigil-label:before{content:var(--pacifica-left-title)}
+.pacifica-side-right .pacifica-sigil-label:before{content:var(--pacifica-right-title)}
+.pacifica-margin-trace{
+  height:110px;width:86%;opacity:.45;
+  background:url("../assets/pacifica-net-traces.svg") 18% 48%/900px 520px no-repeat;
+  border-top:1px solid rgba(125,216,174,.17);
+}
+.pacifica-side-right .pacifica-margin-trace{transform:scaleX(-1)}
+/* Reread the PDF: flat black-green archival panels with subtle thin-keylined
+   separation and pale graffiti underlays, never over editable content. */
+.hero-panel,.panel{
+  clip-path:none!important;
+  border-radius:8px;
+  border:1px solid rgba(83,169,143,.38);
+  background-color:#071c16!important;
+  background-image:
+    linear-gradient(100deg,rgba(5,22,17,.91),rgba(4,22,18,.89)),
+    var(--pacifica-panel-motif),
+    url("../assets/pacifica-net-traces.svg")!important;
+  background-size:100% 100%,clamp(125px,17vw,240px) auto,720px 460px!important;
+  background-position:center,right 4% center,center!important;
+  background-repeat:no-repeat,no-repeat,repeat!important;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.44),0 0 10px rgba(30,112,85,.09);
+}
+.panel:before,.hero-panel:before{
+  content:"";position:absolute;inset:0;
+  border-radius:7px;pointer-events:none;
+  background:
+    url("../assets/pacifica-net-traces.svg") left top/540px 340px no-repeat,
+    linear-gradient(90deg,#58bba5,#58bba5) left 0 top 0 / 48px 1px no-repeat,
+    linear-gradient(0deg,#58bba5,#58bba5) left 0 top 0 / 1px 48px no-repeat,
+    linear-gradient(90deg,#58bba5,#58bba5) right 0 bottom 0 / 48px 1px no-repeat,
+    linear-gradient(0deg,#58bba5,#58bba5) right 0 bottom 0 / 1px 48px no-repeat!important;
+  opacity:.14!important;
+}
+.panel:after,.hero-panel:after{
+  content:"";position:absolute;right:10px;top:9px;
+  width:21px;height:26px;pointer-events:none;
+  background:var(--pacifica-right-mark) center/contain no-repeat!important;
+  opacity:.29!important;transform:none!important;
+}
+.hero-panel:after{width:33px;height:42px;right:14px;top:calc(50% - 21px)}
+.panel .panel-head h2,.panel .panel-head h3{color:#a2ffbf}
+.panel h2,.panel h3{color:#a2ffbf;letter-spacing:.07em}
+.panel h2:before,.panel h3:before{
+  background:var(--pacifica-left-mark) center/contain no-repeat!important;
+  width:17px;height:20px;filter:drop-shadow(0 0 3px rgba(96,255,185,.23));
+}
+.hero-panel h2{color:#a5ffc0;text-shadow:0 0 16px rgba(106,255,183,.16)}
+.hero-panel p{color:#a8c7b7}
+.eyebrow,.ritual-page:before{color:#8bdacc}
+.shell-header{
+  background:rgba(3,15,12,.97);
+  border-bottom:1px solid rgba(90,169,143,.42);
+  box-shadow:0 10px 28px rgba(0,0,0,.49);
+}
+.shell-header h1{color:#9fffc0;font-size:21px}
+.brand-seal{display:none!important}
+.brand-mark:before{
+  content:"";width:29px;height:29px;display:block;flex:none;
+  background:url("../assets/pacifica-open-gateway.svg") center/contain no-repeat;
+  filter:drop-shadow(0 0 3px rgba(135,255,174,.30));
+}
+.brand-mark{min-width:83px;border-color:rgba(135,255,174,.52);gap:4px}
+.nav-btn.active{color:#c4ffbf;border-color:#75db9b}
+.ritual-strip{height:19px;background:#061510;border-bottom:1px solid rgba(76,162,132,.23)}
+.ritual-strip span{color:#75c7b1}
+.ritual-strip i{color:#9fe9ba}
+th{background:#0a201a}
+tbody tr:hover td{background:rgba(84,217,162,.055)}
+.rh-dialog{
+  background-image:linear-gradient(165deg,rgba(6,27,19,.95),rgba(4,17,13,.97)),url("../assets/pacifica-net-traces.svg")!important;
+}
+footer{border-top:1px solid rgba(76,172,134,.31)}
+/* Respect usable layouts on laptop, tablet and phone. */
+@media(max-width:1380px){
+  .shell-main{width:96vw}
+  .pacifica-margins{opacity:.22}
+  .pacifica-archive-label,.pacifica-sigil-label,.pacifica-margin-trace{display:none}
+  .pacifica-side{width:100px}
+  .pacifica-margin-sigil{width:120px}
+}
+@media(max-width:1050px){
+  .pacifica-margins{display:none}
+  .shell-main{width:96vw}
+}
+@media(max-width:760px){
+  .shell-header{padding:8px 3vw}
+  .panel,.hero-panel{background-size:100% 100%,125px auto,620px 420px!important}
+  .hero-panel:after{width:24px;height:30px;top:calc(50% - 15px)}
+  .panel{padding:14px}
+  .shell-main{margin-top:7px}
+}
