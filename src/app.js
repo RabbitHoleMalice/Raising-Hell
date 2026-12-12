@@ -6,11 +6,17 @@
   // Canonicalize any external source attribution to the project attribution.
   (() => {
     const raw = window.location.href;
-    if (!/(?:utm_)?source=|chatgpt/i.test(raw)) return;
-    let next = raw.replace(/chatgpt(?:\.com)?/gi, SOURCE_ATTRIBUTION);
-    next = next.replace(/([?&](?:utm_)?source=)([^&#]*)/gi, (_, prefix) => prefix + SOURCE_ATTRIBUTION);
+    if (!/(?:utm_)?source=/i.test(raw)) return;
+    const next = raw.replace(/([?&](?:utm_)?source=)([^&#]*)/gi, (_, prefix) => prefix + SOURCE_ATTRIBUTION);
     if (next !== raw) window.history.replaceState({}, document.title, next);
   })();
+
+  ['author','creator','generator'].forEach(name => {
+    const meta = document.createElement('meta');
+    meta.name = name;
+    meta.content = SOURCE_ATTRIBUTION;
+    document.head.appendChild(meta);
+  });
   const client = hasDb ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey) : null;
 
   let powers = [];
