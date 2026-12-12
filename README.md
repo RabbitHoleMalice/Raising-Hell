@@ -5,8 +5,8 @@ A Voodoo Boys / Pacifica-inspired daemon build library and analyzer.
 ## Current source data
 The current seed snapshot is generated from the connected Google Sheet **Daemon Powers**. At the time of import it contains:
 - 8 daemon types: Bastion, Frost, Volt, Pyre, Swarm, Ghost, Rot, Leo
-- Levels 2–10 represented for every daemon
-- 102 named powers currently entered
+- Levels 1–10 represented for every daemon
+- 147 named powers currently entered
 - 7 explicit power categories: Hit, Weaken, Guard, Heal, Wall, Boost, Control
 - Many intentionally incomplete ability/category fields; blank level rows are preserved so they can be completed later
 
@@ -19,10 +19,21 @@ The present power taxonomy supports six high-level build doctrines:
 5. **Protection** — Wall + Guard + Control/Heal
 6. **Hybrid / Adaptive** — balanced multi-role coverage
 
-## Recommendation engine
-Recommended builds use a bounded path search across all populated levels. It scores doctrine weights, ability-description cues, and cross-level synergies such as Boost→Hit, Weaken→Hit, Guard+Wall, Guard+Heal, Control+Weaken, Heal+Boost, and Wall+Control.
+## Level progression and recommendation model
+Daemons progress from **level 1 through level 10**, gaining exactly **one allocation point at each level**. Each point is assigned to one of the four statistics: Integrity, Firewall, Force, or Clock. Each level can also unlock **one new move** from that level's set of choices.
 
-Manual mode lets a user choose powers per level and reports primary/secondary build identity, category distribution, detected synergy, missing role coverage, specialization vs. hybridization, and confidence warnings when source data is incomplete.
+Build paths now search across both move and stat allocations for all ten levels, scoring doctrine preferences, ability-description cues, and cross-level category synergy (Boost→Hit, Weaken→Hit, Guard+Wall, Guard+Heal, Control+Weaken, Heal+Boost, Wall+Control). The optimizer gives explicit bonuses for patterns such as "uses Firewall as Force," but does not claim access to unpublished game combat formulas or starting/base stats.
+
+Manual mode provides one stat dropdown and one move dropdown per level, followed by analysis of point distribution, build identity, role coverage, synergies and confidence.
+
+## Source synchronization and manual editing
+The **Data** page includes authenticated actions to:
+- Fetch the current `Daemon Powers` Google spreadsheet from its public CSV export through the `raising-hell-sheet-sync` Edge Function.
+- Upsert its daemon/level/power choices into the isolated database, keeping intentionally blank power slots.
+- Open and edit any level directly in the browser.
+- Preserve manually edited power slots during subsequent spreadsheet syncs through the `manual_override` flag. Only changed slots are marked as manual.
+
+Both operations require an authenticated user listed in `raising_hell.admins`. The live source is currently accessible through Google link sharing; if that sharing changes, the sync button reports an error instead of deleting records.
 
 ## Database architecture
 Raising Hell shares the Nanchon Supabase project without sharing application tables.
