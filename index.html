@@ -18,6 +18,7 @@
       <button class="nav-btn active" data-page="library">LIBRARY</button>
       <button class="nav-btn" data-page="entry">ENTRY</button>
       <button class="nav-btn" data-page="data">DATA</button>
+      <button class="nav-btn" data-page="vault">THE VAULT</button>
     </nav>
   </header>
 
@@ -83,6 +84,89 @@
         <div class="table-wrap"><table id="dataTable"><thead><tr><th>Daemon</th><th>Level</th><th>Power</th><th>Abilities</th><th>Category</th></tr></thead><tbody></tbody></table></div>
       </section>
     </section>
+
+    <section id="page-vault" class="page">
+      <div class="hero-panel vault-hero">
+        <div>
+          <span class="eyebrow">SECURE INVENTORY</span>
+          <h2>The Vault</h2>
+          <p>Track daemon stock and net items, their ages, how many are available, and who logged each entry.</p>
+        </div>
+        <div class="sigil" aria-hidden="true">⌬</div>
+      </div>
+
+      <div class="vault-layout">
+        <section class="panel vault-records">
+          <div class="panel-head">
+            <div>
+              <h3>VAULT RECORDS</h3>
+              <span id="vaultSummary" class="muted">Sign in to access inventory.</span>
+            </div>
+            <span id="vaultCount" class="chip">LOCKED</span>
+          </div>
+          <div class="vault-toolbar">
+            <label>List By
+              <select id="vaultGroupBy">
+                <option value="daemon">Daemon</option>
+                <option value="item">Net Item</option>
+              </select>
+            </label>
+            <label>Filter
+              <input id="vaultSearch" type="search" placeholder="Search name, daemon, item or submitter…" />
+            </label>
+          </div>
+          <div id="vaultLocked" class="vault-locked muted">Sign in on the right to view The Vault.</div>
+          <div id="vaultTableWrap" class="table-wrap vault-table-wrap hidden">
+            <table id="vaultTable">
+              <thead><tr><th>Name</th><th>Age</th><th>Available</th><th>Entered By</th><th>Entered</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel vault-entry-panel">
+          <div class="panel-head"><h3>VAULT ENTRY</h3><span class="chip">WRITE</span></div>
+          <div class="vault-auth">
+            <strong id="vaultAuthState">LOGIN REQUIRED</strong>
+            <div id="vaultAuthDetail" class="muted">Use the same Nanchon login.</div>
+            <input id="vaultUsername" autocomplete="username" placeholder="Nanchon username" />
+            <input id="vaultPassword" type="password" autocomplete="current-password" placeholder="password" />
+            <div class="vault-auth-actions">
+              <button id="vaultAuthBtn" type="button" class="primary">SIGN IN</button>
+              <button id="vaultSignOutBtn" type="button" class="nav-btn hidden">SIGN OUT</button>
+            </div>
+          </div>
+
+          <form id="vaultForm">
+            <label>Name<input id="vaultName" type="text" required /></label>
+            <label>Daemon
+              <select id="vaultDaemon" required>
+                <option>Pyre</option>
+                <option>Frost</option>
+                <option>Jolt</option>
+                <option>Bastion</option>
+                <option>Ghost</option>
+                <option>Swarm</option>
+                <option>Leo</option>
+                <option>Rot</option>
+                <option>Blackwall</option>
+                <option selected>None</option>
+              </select>
+            </label>
+            <label>Age
+              <select id="vaultAge">
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+              </select>
+            </label>
+            <label>Net Item<input id="vaultNetItem" type="text" placeholder="Shards, programs, etc." /></label>
+            <label>Item Number<input id="vaultItemNumber" type="number" min="0" step="1" value="1" required /></label>
+            <button type="submit" class="primary vault-submit">ADD TO VAULT</button>
+            <div id="vaultStatus" class="muted"></div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
   </main>
 
   <footer>RAISING HELL // THE NET IS OUR OCEAN</footer>
