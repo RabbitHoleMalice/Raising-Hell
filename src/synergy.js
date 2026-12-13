@@ -1,0 +1,261 @@
+(function(){
+  "use strict";
+  // DAEMON SYNERGY // VDBmAl1c3
+  // Read-only team analysis; never modifies the catalog, inventory, or account data.
+  const DAEMONS=["Ghost","Rot","Leo","Pyre","Frost","Swarm","Bastion","Jolt","Darkwall","Custodian"];
+  const ALIASES={Jolt:["Jolt","Volt"],Darkwall:["Darkwall","Blackwall"],Custodian:["Custodian"]};
+  const CATS=["Hit","Weaken","Guard","Heal","Wall","Boost","Control"];
+  const STATS=["Integrity","Firewall","Force","Clock"];
+  const ROLE={
+    Hit:"damage pressure",Weaken:"target debuffs",Guard:"damage prevention",
+    Heal:"recovery",Wall:"barrier / node pressure",Boost:"buff support",Control:"control / denial"
+  };
+  const FALLBACK=[
+    {name:"Strong Offense",weights:{Hit:5,Boost:3,Weaken:2},stat_weights:{Force:5,Clock:3,Firewall:1,Integrity:1}},
+    {name:"Strong Defense",weights:{Guard:5,Heal:4,Wall:4},stat_weights:{Firewall:5,Integrity:4.5,Clock:1.5,Force:.7}},
+    {name:"Control & Debuffs",weights:{Control:5,Weaken:5,Wall:2},stat_weights:{Clock:5,Force:2,Firewall:1.6,Integrity:1}},
+    {name:"Healing & Buffs",weights:{Heal:5,Boost:5,Guard:2},stat_weights:{Integrity:5,Firewall:3.4,Clock:1.5,Force:1}},
+    {name:"Protection",weights:{Wall:5,Guard:5,Heal:3,Control:3},stat_weights:{Firewall:5,Integrity:4.2,Clock:2.3,Force:.5}},
+    {name:"Hybrid / Adaptive",weights:{Hit:2,Weaken:2,Guard:2,Heal:2,Wall:2,Boost:2,Control:2},
+      stat_weights:{Integrity:3,Firewall:3,Force:3,Clock:3}}
+  ];
+  const PAIRS=[
+    ["Boost","Hit","boosts supporting offensive moves"],
+    ["Weaken","Hit","debuffs opening damage windows"],
+    ["Guard","Wall","layered prevention and barriers"],
+    ["Heal","Guard","sustain and mitigation"],
+    ["Control","Weaken","lockdown plus debuffs"],
+    ["Heal","Boost","healing and offensive support"],
+    ["Wall","Control","space denial and restriction"]
+  ];
+  const $=id=>document.getElementById(id);
+  const escape=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const sum=x=>x.reduce((a,b)=>a+b,0);
+  const maxCat=vec=>Object.keys(vec).sort((a,b)=>vec[b]-vec[a])[0];
+  let data={powers:[],levels:[],buildProfiles:[],synergyRules:[]};
+
+  function latest(){
+    if(window.RaisingHellApp?.getData){
+      const live=window.RaisingHellApp.getData();
+      if(live&&Array.isArray(live.powers))data=live;
+    }
+    return data;
+  }
+  function profiles(){
+    const live=latest().buildProfiles||[];
+    return live.length?live:FALLBACK;
+  }
+  function nameMatches(name,powerName){
+    return (ALIASES[name]||[name]).some(n=>n.toLowerCase()===String(powerName||"").toLowerCase());
+  }
+  function known(name){
+    const list=(latest().powers||[]).filter(p=>nameMatches(name,p.daemon_name)&&p.power_name);
+    const counts=Object.fromEntries(CATS.map(c=>[c,0]));
+    const abilities=[];
+    list.forEach(p=>{if(p.category in counts)counts[p.category]++;if(p.abilities)abilities.push(String(p.abilities));});
+    const total=sum(Object.values(counts));
+    const vec=Object.fromEntries(CATS.map(c=>[c,total?counts[c]/total:0]));
+    const levels=new Set(list.map(p=>Number(p.level)));
+    return {name,list,counts,vec,total,levels,abilities,ready:total>0,
+      caveat:name==="Jolt"&&list.some(p=>p.daemon_name==="Volt")?"Jolt evaluated using the existing Volt power rows.":null
+    };
+  }
+  function doctrineScore(powerCounts,doctrine){
+    if(!doctrine)return 0;
+    const p=profiles().find(x=>x.name===doctrine);
+    if(!p)return 0;
+    const weights=p.weights||{};
+    return CATS.reduce((score,c)=>score+Number(powerCounts.vec[c]||0)*Number(weights[c]||0),0)/5;
+  }
+  function desiredVector(doctrine){
+    const p=profiles().find(x=>x.name===doctrine);
+    if(!p)return null;
+    const w=p.weights||{},max=Math.max(1,...CATS.map(c=>Number(w[c]||0)));
+    return Object.fromEntries(CATS.map(c=>[c,Number(w[c]||0)/max]));
+  }
+  function dominantCategories(x){
+    return CATS.filter(c=>x.vec[c]>=.17).sort((a,b)=>x.vec[b]-x.vec[a]);
+  }
+  function pairScore(a,b,doctrineA,doctrineB){
+    // Distinct roles and ability-based two-way combo score, with overlap penalty.
+    let complement=0,overlap=0,combo=0;
+    const av=a.vec,bv=b.vec;
+    for(const cat of CATS){
+      complement+=(av[cat]+bv[cat]>0?Math.max(av[cat],bv[cat]):0);
+      overlap+=Math.min(av[cat],bv[cat]);
+    }
+    for(const [left,right] of PAIRS){
+      combo+=(av[left]*bv[right]+bv[left]*av[right]);
+    }
+    const doctrineFit=(doctrineScore(a,doctrineA)+doctrineScore(b,doctrineB))/2;
+    const defensive=(Math.max(av.Guard,bv.Guard)+Math.max(av.Heal,bv.Heal)+Math.max(av.Wall,bv.Wall))/3;
+    // Normalize around a 0-100 comparative index, not a guaranteed game win-rate.
+    return Math.max(0,Math.min(100,Math.round(33+complement*13+combo*100+defensive*9+doctrineFit*11-overlap*18)));
+  }
+  function teamScore(members){
+    const ready=members.filter(m=>m.stats.ready);
+    if(ready.length<2)return null;
+    const pairings=[];
+    for(let i=0;i<ready.length;i++)for(let j=i+1;j<ready.length;j++){
+      pairings.push({a:ready[i],b:ready[j],score:pairScore(ready[i].stats,ready[j].stats,ready[i].doctrine,ready[j].doctrine)});
+    }
+    const cats=Object.fromEntries(CATS.map(c=>[c,ready.reduce((acc,m)=>acc+m.stats.vec[c],0)/ready.length]));
+    const active=[];
+    for(const pair of pairings){
+      for(const [a,b,rationale] of PAIRS){
+        const v=pair.a.stats.vec[a]*pair.b.stats.vec[b]+pair.b.stats.vec[a]*pair.a.stats.vec[b];
+        if(v>.018)active.push({what:rationale,weight:v});
+      }
+    }
+    active.sort((a,b)=>b.weight-a.weight);
+    return {
+      index:Math.round(sum(pairings.map(p=>p.score))/pairings.length),
+      coverage:cats,
+      pairs:pairings,
+      combos:[...new Set(active.map(x=>x.what))].slice(0,4),
+      observed:ready.length,
+      possible:members.length
+    };
+  }
+  function readSelection(){
+    return [1,2,3].map(i=>({
+      slot:i,daemon:$("synDaemon"+i).value,
+      doctrine:$("synDoctrine"+i).value
+    })).filter(x=>x.daemon).map(m=>({...m,stats:known(m.daemon)}));
+  }
+  function displaySelection(members){
+    const output=$("synergyOutput");
+    const notes=$("synergyStatus");
+    if(members.length<2){
+      notes.textContent="Choose at least two different daemons to analyze the team.";
+      output.innerHTML='<div class="synergy-empty">Select two or three daemons to unlock the team analysis.</div>';
+      return;
+    }
+    if(new Set(members.map(x=>x.daemon)).size!==members.length){
+      notes.textContent="Each daemon can only occupy one team slot.";
+      output.innerHTML='<div class="synergy-empty">Choose different daemon types in each slot.</div>';
+      return;
+    }
+    const score=teamScore(members);
+    const ready=members.filter(m=>m.stats.ready);
+    const pending=members.filter(m=>!m.stats.ready);
+    const allC=Object.fromEntries(CATS.map(c=>[c,0]));
+    const dominant={};
+    ready.forEach(m=>{for(const c of CATS)allC[c]+=m.stats.vec[c];dominant[m.daemon]=dominantCategories(m.stats);});
+    const coverage=CATS.filter(c=>allC[c]>=.20).sort((a,b)=>allC[b]-allC[a]);
+    const gaps=CATS.filter(c=>allC[c]<.13);
+    const boosts=ready.filter(m=>m.stats.vec.Boost>=.12);
+    const damage=ready.filter(m=>m.stats.vec.Hit>=.2);
+    const sustain=ready.filter(m=>m.stats.vec.Heal>=.12||m.stats.vec.Guard>=.18);
+    const pressure=ready.filter(m=>m.stats.vec.Weaken>=.12||m.stats.vec.Control>=.14);
+    const strengths=[];
+    if(boosts.length&&damage.length&&boosts.some(x=>damage.some(y=>x.daemon!==y.daemon)))strengths.push("Damage setup: one daemon can support another's offensive moves.");
+    if(sustain.length&&damage.length&&sustain.some(x=>damage.some(y=>x.daemon!==y.daemon)))strengths.push("Frontline support: defensive or recovery moves complement offensive pressure.");
+    if(pressure.length&&damage.length&&pressure.some(x=>damage.some(y=>x.daemon!==y.daemon)))strengths.push("Control-to-strike sequencing: debuffs or denial may create attack openings.");
+    if(coverage.length>=5)strengths.push("Broad category coverage: multiple combat functions are represented.");
+    if(score?.combos.length)strengths.push(...score.combos.slice(0,2).map(x=>"Potential interaction: "+x+"."));
+    if(!strengths.length)strengths.push("The available moves provide some shared pressure, but no clear cross-role combo dominates yet.");
+
+    const weaknesses=[];
+    if(!sustain.length)weaknesses.push("Limited protection/recovery: few documented Guard or Heal options in this team.");
+    if(allC.Control<.13&&allC.Weaken<.13)weaknesses.push("Limited lockdown or debuffs against hostile runners.");
+    if(allC.Hit<.25)weaknesses.push("Low documented direct-damage coverage.");
+    if(gaps.length)weaknesses.push("Thin or absent roles: "+gaps.map(c=>ROLE[c]).join(", ")+".");
+    if(pending.length)weaknesses.push("Uncertain: "+pending.map(x=>x.daemon).join(", ")+" has no populated move catalogue yet; its contribution cannot be reliably scored.");
+    if(score&&score.pairs.some(p=>p.score<45))weaknesses.push("Some pairings share roles without offering strong cross-category setup.");
+    if(!weaknesses.length)weaknesses.push("No obvious category gap in the current moves; effectiveness still depends on level, choices and encounter.");
+
+    const lines=[];
+    if(score)lines.push('<div class="synergy-metric"><strong>'+score.index+'<small>/ 100</small></strong><div><span>RELATIVE TEAM FIT</span><p>Heuristic role complement, cross-daemon setup, and coverage. Not a win-rate or a published combat formula.</p></div></div>');
+    else lines.push('<div class="synergy-note">Provisional analysis: fewer than two selected daemons have documented powers. Role scoring will activate when their catalogue entries exist.</div>');
+    lines.push('<div class="synergy-members">'+members.map(m=>{
+      const roles=m.stats.ready?dominant[m.daemon].slice(0,3).map(c=>ROLE[c]).join(" · ")||"Unclassified":"Move data pending";
+      return '<div class="synergy-member"><div><b>'+escape(m.daemon)+'</b><span>'+escape(m.doctrine||"Doctrine: None (open role)")+'</span></div><small>'+escape(roles)+'</small><small>'+m.stats.total+' documented moves'+(m.stats.caveat?' · '+escape(m.stats.caveat):'')+'</small></div>';
+    }).join("")+'</div>');
+    if(score){
+      lines.push('<div class="synergy-section"><h3>PAIR COMPLEMENT</h3><div class="synergy-pairs">'+score.pairs.map(p=>{
+        return '<div><b>'+escape(p.a.daemon)+' + '+escape(p.b.daemon)+'</b><span>'+p.score+' / 100</span><div class="synergy-meter"><i style="width:'+p.score+'%"></i></div></div>';
+      }).join("")+'</div></div>');
+    }
+    lines.push('<div class="synergy-two"><section class="synergy-section"><h3>STRENGTHS</h3><ul>'+strengths.map(x=>'<li>'+escape(x)+'</li>').join("")+'</ul></section>'+
+      '<section class="synergy-section"><h3>WEAKNESSES</h3><ul>'+weaknesses.map(x=>'<li>'+escape(x)+'</li>').join("")+'</ul></section></div>');
+
+    const alternatives=findAlternatives(members,score);
+    let altHtml='<div class="synergy-section"><h3>ALTERNATIVES FOR YOUR PLAYSTYLE</h3>';
+    if(alternatives.length)altHtml+='<p class="muted">Keeping the first daemon as your anchor, these substitutes can improve the modeled balance of moves and selected doctrines.</p>'+
+      '<div class="synergy-alts">'+alternatives.map(a=>'<div><div><b>'+escape(a.name)+'</b><span>'+escape(a.doctrine||"None")+'</span></div><p>Replace '+escape(a.replaces)+'. '+escape(a.reason)+'</p><small>Suggested team fit '+a.score+'/100'+(score?' · '+(a.score-score.index>=0?'+':'')+(a.score-score.index)+' vs. selected team':'')+'</small></div>').join("")+'</div>';
+    else altHtml+='<p class="muted">No evidence-supported, stronger replacement was identified for the current anchor and doctrines. Try changing a doctrine or add more power data for the upcoming daemons.</p>';
+    altHtml+='</div>';
+    lines.push(altHtml);
+    lines.push('<p class="synergy-disclaimer">Analysis reflects the current move records and doctrine weights. The optional doctrines describe intended specialization; they do not assert that a specific daemon has already learned every move needed for that path. Future types remain provisional until populated.</p>');
+    output.innerHTML=lines.join("");
+    notes.textContent=score?members.length+" selected // "+ready.length+" with known powers // team analysis ready":
+      members.length+" selected // "+ready.length+" with known powers // preliminary only";
+  }
+  function findAlternatives(members,current){
+    if(!current||!members[0]?.stats.ready)return [];
+    const first=members[0];
+    // Anchor stays fixed; replace the weakest non-anchor slot without duplicate types.
+    const currentNames=new Set(members.map(x=>x.daemon));
+    const proposals=[];
+    for(let slot=1;slot<members.length;slot++){
+      for(const name of DAEMONS){
+        if(name===first.daemon||currentNames.has(name))continue;
+        const stats=known(name);
+        if(!stats.ready)continue;
+        const options=[members[slot].doctrine,""].filter((x,i,a)=>a.indexOf(x)===i);
+        for(const doctrine of options){
+          const hypothetical=members.map((m,i)=>i===slot?{...m,daemon:name,stats,doctrine}:m);
+          const candidate=teamScore(hypothetical);
+          if(!candidate)continue;
+          if(candidate.index>=current.index+3){
+            const chief=dominantCategories(stats)[0];
+            proposals.push({name,doctrine,replaces:members[slot].daemon,score:candidate.index,
+              reason:"Documented "+(ROLE[chief]||"mixed coverage")+" may better complement "+
+                first.daemon+(first.doctrine?"'s "+first.doctrine+" focus":"")+"."
+            });
+          }
+        }
+      }
+    }
+    const dedup=new Map();
+    for(const p of proposals.sort((a,b)=>b.score-a.score)){
+      const key=p.name+"|"+p.replaces;
+      if(!dedup.has(key))dedup.set(key,p);
+    }
+    return [...dedup.values()].slice(0,3);
+  }
+
+  function refresh(){
+    const opts=['<option value="">— Choose daemon —</option>'].concat(DAEMONS.map(name=>'<option value="'+name+'">'+name+'</option>')).join("");
+    const ps=profiles(),docs=['<option value="">None — no doctrine</option>'].concat(ps.map(x=>'<option value="'+escape(x.name)+'">'+escape(x.name)+'</option>')).join("");
+    [1,2,3].forEach(i=>{
+      const daemon=$("synDaemon"+i),doctrine=$("synDoctrine"+i);
+      if(!daemon||!doctrine)return;
+      const a=daemon.value,b=doctrine.value;
+      daemon.innerHTML=opts;doctrine.innerHTML=docs;
+      if(DAEMONS.includes(a))daemon.value=a;
+      if(ps.some(x=>x.name===b))doctrine.value=b;
+      doctrine.disabled=!daemon.value;
+    });
+  }
+  function update(){
+    [1,2,3].forEach(i=>{$("synDoctrine"+i).disabled=!$("synDaemon"+i).value;});
+    displaySelection(readSelection());
+  }
+  function initialize(){
+    if(!$("synergyOutput"))return;
+    latest();refresh();
+    [1,2,3].forEach(i=>["synDaemon","synDoctrine"].forEach(prefix=>$(prefix+i).addEventListener("change",update)));
+    $("synergyAnalyze").addEventListener("click",update);
+    $("synergyReset").addEventListener("click",()=>{
+      [1,2,3].forEach(i=>{$("synDaemon"+i).value="";$("synDoctrine"+i).value="";$("synDoctrine"+i).disabled=true;});
+      update();
+    });
+    update();
+  }
+  window.RHSynergy={refresh:function(){latest();refresh();update();},
+    evaluate:function(members){return teamScore(members.map(m=>({...m,stats:known(m.daemon)})));}};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize);
+  else initialize();
+})();
