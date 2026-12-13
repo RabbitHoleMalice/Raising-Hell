@@ -48,6 +48,7 @@
       <button class="nav-btn" data-page="entry">ENTRY</button>
       <button class="nav-btn" data-page="data">DATA</button>
       <button class="nav-btn" data-page="vault">THE VAULT</button>
+      <button class="nav-btn" data-page="synergy">SYNERGY</button>
     </nav>
   </header>
   <div class="ritual-strip" aria-hidden="true">
@@ -225,6 +226,46 @@
       </div>
     </section>
 
+    <section id="page-synergy" class="page ritual-page" data-ritual="SYNERGY // TEAM CONFIGURATION" data-source="VDBmAl1c3">
+      <div class="hero-panel">
+        <div>
+          <span class="eyebrow">NANCHON // COOPERATIVE DEEP-DIVE PLANNER</span>
+          <h2>Daemon Synergy</h2>
+          <p>Configure two or three daemons and their optional doctrines. Analyze category coverage, complementary moves, team weaknesses and stronger alternatives.</p>
+        </div>
+      </div>
+      <section class="panel synergy-config">
+        <div class="panel-head"><h3>BUILD YOUR TEAM</h3><span class="chip">2–3 DAEMONS</span></div>
+        <div class="synergy-selector-grid">
+          <div class="synergy-slot">
+            <div class="synergy-slot-heading"><span class="synergy-sigil">01</span><strong>DAEMON ONE</strong><small>ANCHOR / INTENDED RUNNER STYLE</small></div>
+            <label>Daemon<select id="synDaemon1"><option value="">— Choose daemon —</option></select></label>
+            <label>Doctrine (optional)<select id="synDoctrine1" disabled><option value="">None</option></select></label>
+          </div>
+          <div class="synergy-slot">
+            <div class="synergy-slot-heading"><span class="synergy-sigil">02</span><strong>DAEMON TWO</strong><small>SUPPORT / PARTNER</small></div>
+            <label>Daemon<select id="synDaemon2"><option value="">— Choose daemon —</option></select></label>
+            <label>Doctrine (optional)<select id="synDoctrine2" disabled><option value="">None</option></select></label>
+          </div>
+          <div class="synergy-slot">
+            <div class="synergy-slot-heading"><span class="synergy-sigil">03</span><strong>DAEMON THREE</strong><small>OPTIONAL TEAM MEMBER</small></div>
+            <label>Daemon<select id="synDaemon3"><option value="">— Choose daemon —</option></select></label>
+            <label>Doctrine (optional)<select id="synDoctrine3" disabled><option value="">None</option></select></label>
+          </div>
+        </div>
+        <div class="synergy-actions">
+          <button class="primary" id="synergyAnalyze" type="button">ANALYZE TEAM SYNERGY</button>
+          <button class="nav-btn" id="synergyReset" type="button">CLEAR TEAM</button>
+          <span class="muted" id="synergyStatus" aria-live="polite">Choose at least two daemons.</span>
+        </div>
+      </section>
+      <section class="panel synergy-results-panel">
+        <div class="panel-head"><h3>COOPERATIVE DIVE ANALYSIS</h3><span class="chip">ROLE &amp; DOCTRINE MATCH</span></div>
+        <div id="synergyOutput" aria-live="polite"><div class="synergy-empty">Select two or three daemons to unlock team analysis.</div></div>
+        <div class="synergy-foot"><span>IN-GAME PLANNING // READ-ONLY</span><span>SOURCE / CREATOR: VDBmAl1c3</span></div>
+      </section>
+    </section>
+
   </main>
 
   <footer>RAISING HELL // THE NET IS OUR OCEAN</footer>
@@ -233,5 +274,6 @@
   <script src="src/build-engine.js"></script>
   <script src="src/app.js"></script>
   <script src="src/data-admin.js"></script>
+  <script src="src/synergy.js"></script>
 </body>
 </html>
