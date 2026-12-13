@@ -432,6 +432,7 @@
     if(synergyRes.data?.length) synergyRules=synergyRes.data.map(r=>({a:r.category_a,b:r.category_b,bonus:Number(r.bonus),doctrine:r.doctrine_name,reason:r.rationale}));
     renderProfiles(); populateDaemons(); renderData();
     if(window.RHBuild)window.RHBuild.setData({levels,powers,profiles:buildProfiles,rules:synergyRules});
+    if(window.RHSynergy)window.RHSynergy.refresh();
     $('analysisOutput').textContent='Choose a daemon and build doctrine, or switch to manual mode.';
   }
 
