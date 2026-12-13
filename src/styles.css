@@ -520,3 +520,84 @@ footer{border-top:1px solid rgba(76,172,134,.31)}
   .panel{padding:14px}
   .shell-main{margin-top:7px}
 }
+
+
+/* VDBmAl1c3 // DAEMON SYNERGY // PACIFICA MISTIK COOPERATIVE-DIVE TERMINAL */
+body[data-page="synergy"]{
+ --pacifica-panel-motif:url("../assets/pacifica-divine-circuit.svg");
+ --pacifica-left-mark:url("../assets/pacifica-guardian-crossroads.svg");
+ --pacifica-right-mark:url("../assets/pacifica-digital-navigator.svg");
+ --pacifica-left-title:"10 // GUARDIAN AT THE CROSSROADS";
+ --pacifica-right-title:"07 // THE DIGITAL NAVIGATOR";
+}
+.synergy-config,.synergy-results-panel{isolation:isolate}
+.synergy-selector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.synergy-slot{
+ min-width:0;position:relative;border:1px solid rgba(125,213,170,.31);
+ padding:12px 12px 5px;
+ background:
+   linear-gradient(130deg,rgba(5,32,23,.93),rgba(4,17,14,.87)),
+   url("../assets/pacifica-net-traces.svg") right top/450px auto no-repeat;
+ box-shadow:inset 0 0 15px rgba(0,0,0,.34);
+}
+.synergy-slot:after{
+ content:"";position:absolute;right:8px;top:8px;width:21px;height:30px;opacity:.32;
+ background:url("../assets/pacifica-open-gateway.svg") center/contain no-repeat;pointer-events:none
+}
+.synergy-slot:nth-child(2):after{background-image:url("../assets/pacifica-divine-circuit.svg")}
+.synergy-slot:nth-child(3):after{background-image:url("../assets/pacifica-anchor-agwe.svg")}
+.synergy-slot-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:31px;padding-right:16px;border-bottom:1px solid rgba(137,215,172,.19);padding-bottom:7px}
+.synergy-sigil{color:#a5ffb8;border:1px solid rgba(150,232,190,.5);padding:4px 6px;font-size:11px;letter-spacing:.1em}
+.synergy-slot-heading strong{color:#c7ffdb;font-size:12px;letter-spacing:.1em}
+.synergy-slot-heading small{color:#7bc7b2;font-size:9px;letter-spacing:.08em}
+.synergy-slot label{margin:10px 0;font-size:11px}
+.synergy-slot select{margin-top:5px;font-size:12px;max-width:100%}
+.synergy-slot select:disabled{opacity:.5;cursor:not-allowed}
+.synergy-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.synergy-actions button{font-size:12px}
+.synergy-actions #synergyStatus{font-size:11px;flex:1;min-width:180px;line-height:1.5}
+.synergy-empty{padding:28px 16px;text-align:center;color:#8dc8af;border:1px dashed rgba(129,205,177,.32);background:rgba(3,14,10,.48);font-size:12px}
+.synergy-metric{display:flex;align-items:center;gap:18px;padding:12px 14px;margin:8px 0 12px;border:1px solid rgba(139,225,176,.36);background:rgba(11,42,29,.54)}
+.synergy-metric>strong{font-size:32px;color:#b2ffbf;letter-spacing:-.05em;text-shadow:0 0 16px rgba(124,245,173,.15)}
+.synergy-metric>strong small{font-size:12px;color:#8ac9b0;letter-spacing:0}
+.synergy-metric span{display:block;color:#a4ffd0;font-size:12px;letter-spacing:.15em}
+.synergy-metric p{font-size:11px;color:#92bdb0;margin:6px 0 0;line-height:1.5}
+.synergy-members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:13px}
+.synergy-member{padding:10px;border:1px solid rgba(105,208,161,.26);background:rgba(4,20,15,.75);min-width:0}
+.synergy-member>div{display:flex;gap:6px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:7px}
+.synergy-member b{font-size:13px;color:#b2ffbd}
+.synergy-member span{font-size:10px;color:#86cdd0}
+.synergy-member small{display:block;color:#94bfb0;line-height:1.6;font-size:11px}
+.synergy-section{margin:11px 0;padding:12px 13px;border:1px solid rgba(107,185,153,.3);background:rgba(2,17,12,.59)}
+.synergy-section h3{font-size:12px;color:#acffcc;margin:0 0 9px;letter-spacing:.1em}
+.synergy-section ul{padding-left:18px;margin:0}
+.synergy-section li{font-size:12px;line-height:1.65;padding:3px 0;color:#c3e1d0}
+.synergy-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.synergy-two>.synergy-section{margin:0}
+.synergy-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.synergy-pairs>div{padding:9px;background:rgba(4,21,15,.8);border:1px solid rgba(102,194,161,.19)}
+.synergy-pairs b{font-size:11px;color:#b7e9c3}
+.synergy-pairs span{float:right;font-size:11px;color:#8df6ce}
+.synergy-meter{height:5px;margin-top:9px;background:rgba(65,124,92,.24);overflow:hidden}
+.synergy-meter>i{display:block;height:100%;background:linear-gradient(90deg,#4caa93,#b2ffb5);box-shadow:0 0 8px rgba(115,246,192,.3)}
+.synergy-alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.synergy-alts>div{padding:10px;border:1px solid rgba(119,198,164,.27);background:rgba(9,36,27,.6)}
+.synergy-alts>div>div{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.synergy-alts b{color:#c1ffce;font-size:13px}
+.synergy-alts span{color:#88d9d1;font-size:10px}
+.synergy-alts p{font-size:11px;color:#c4e0d0;line-height:1.6}
+.synergy-alts small{color:#a5f8ad;font-size:10px}
+.synergy-note{border:1px solid rgba(107,188,173,.32);color:#afe4d6;padding:14px;margin-bottom:12px;font-size:12px;line-height:1.65}
+.synergy-disclaimer{font-size:11px;line-height:1.55;color:#789f8f;margin:12px 0 2px}
+.synergy-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(113,206,166,.22);padding-top:10px;font-size:9px;color:#8fcab2;letter-spacing:.1em}
+@media(max-width:900px){
+ .synergy-selector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .synergy-members,.synergy-pairs,.synergy-alts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .synergy-selector-grid,.synergy-members,.synergy-pairs,.synergy-alts,.synergy-two{grid-template-columns:1fr}
+ .synergy-actions{align-items:stretch}
+ .synergy-actions button{flex:1}
+ .synergy-actions #synergyStatus{flex:0 0 100%}
+ .synergy-metric>strong{font-size:26px}
+}
