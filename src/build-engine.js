@@ -175,7 +175,7 @@
   }
   function choicesHtml(c){
     const p=c.move;
-    const label=c.action==="skip"?"SKIP — keep powers unchanged":
+    const label=c.action==="skip"?"SKIP - keep the power the same":
       c.action==="replace"?"REPLACE SLOT "+(c.replace+1):"ADD TO FREE SLOT";
     return '<div class="rh-level"><div class="rh-level-number">LV '+c.level+'</div>'+
       '<div class="rh-level-main"><div class="rh-stat-grant"><span>+1 '+esc(c.stat)+'</span><small>'+esc(tips[c.stat])+'</small></div>'+
@@ -245,7 +245,7 @@
         '<div class="rh-manual-controls"><label>Stat point<select class="rh-stat-select" data-level="'+level+'"><option value="">Choose stat…</option>'+
         STATS.map(k=>'<option value="'+k+'">+1 '+k+'</option>').join("")+'</select></label>'+
         '<label>Move decision<select class="rh-move-select" data-level="'+level+'">'+
-        '<option value="">Skip — keep powers unchanged</option>'+
+        '<option value="">Skip - keep the power the same</option>'+
         moves.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.power_name)+' — '+esc(p.category||"Unclassified")+'</option>').join("")+
         '</select></label><label class="rh-replace-wrap hidden" data-level="'+level+'">Replace equipped power<select class="rh-replace-select" data-level="'+level+'"><option value="">Choose occupied slot…</option></select></label></div></div>';
     }
