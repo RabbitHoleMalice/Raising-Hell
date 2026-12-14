@@ -522,7 +522,7 @@ footer{border-top:1px solid rgba(76,172,134,.31)}
 }
 
 
-/* VDBmAl1c3 // DAEMON SYNERGY // PACIFICA MISTIK COOPERATIVE-DIVE TERMINAL */
+/* jⒶ883rw0c%7C< // DAEMON SYNERGY // PACIFICA MISTIK COOPERATIVE-DIVE TERMINAL */
 body[data-page="synergy"]{
  --pacifica-panel-motif:url("../assets/pacifica-divine-circuit.svg");
  --pacifica-left-mark:url("../assets/pacifica-guardian-crossroads.svg");
@@ -600,4 +600,36 @@ body[data-page="synergy"]{
  .synergy-actions button{flex:1}
  .synergy-actions #synergyStatus{flex:0 0 100%}
  .synergy-metric>strong{font-size:26px}
+}
+
+
+/* Four-slot power system: compact equipped loadout and replacement picker. */
+.rh-final-title{
+  display:flex;justify-content:space-between;align-items:center;
+  color:#b9ffc6;font-size:12px;letter-spacing:.1em;
+  border-bottom:1px solid rgba(113,206,166,.34);
+  padding:8px 1px;margin-top:14px
+}
+.rh-final-title span{color:#83d7c1;font-size:11px}
+.rh-equipped-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0 15px}
+.rh-equipped-slot{
+  background:linear-gradient(155deg,rgba(5,28,18,.91),rgba(2,13,9,.87));
+  border:1px solid rgba(125,209,176,.3);
+  padding:10px;min-height:110px;min-width:0
+}
+.rh-equipped-slot small{color:#82cbb8;font-size:10px;letter-spacing:.09em;display:block;margin-bottom:8px}
+.rh-equipped-slot strong{color:#c5ffd7;font-size:12px;display:block;overflow-wrap:anywhere}
+.rh-equipped-slot em{display:block;color:#9ae9ce;font-size:10px;font-style:normal;margin-top:4px}
+.rh-equipped-slot p{color:#a7c7b6;font-size:11px;line-height:1.4;margin:8px 0 0;overflow-wrap:anywhere}
+.rh-replace-wrap.hidden{display:none!important}
+.rh-manual-controls{grid-template-columns:1fr 1.4fr 1.5fr}
+.rh-build-warning{font-size:12px;padding:10px 12px;background:rgba(91,50,7,.24);border:1px solid rgba(225,175,101,.4);color:#f3daab;margin-bottom:12px}
+@media(max-width:900px){
+  .rh-equipped-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rh-manual-controls{grid-template-columns:1fr 1fr}
+  .rh-manual-controls .rh-replace-wrap{grid-column:1/-1}
+}
+@media(max-width:520px){
+  .rh-equipped-grid{grid-template-columns:1fr}
+  .rh-manual-controls{grid-template-columns:1fr}
 }
