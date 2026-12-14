@@ -1,6 +1,6 @@
 (function(){
   "use strict";
-  // DAEMON SYNERGY // VDBmAl1c3
+  // DAEMON SYNERGY // jⒶ883rw0c%7C<
   // Read-only team analysis; never modifies the catalog, inventory, or account data.
   const DAEMONS=["Ghost","Rot","Leo","Pyre","Frost","Swarm","Bastion","Jolt","Darkwall","Custodian"];
   const ALIASES={Jolt:["Jolt","Volt"],Darkwall:["Darkwall","Blackwall"],Custodian:["Custodian"]};
@@ -48,16 +48,25 @@
   function nameMatches(name,powerName){
     return (ALIASES[name]||[name]).some(n=>n.toLowerCase()===String(powerName||"").toLowerCase());
   }
-  function known(name){
-    const list=(latest().powers||[]).filter(p=>nameMatches(name,p.daemon_name)&&p.power_name);
+  function known(name,doctrine){
+    const catalogue=(latest().powers||[]).filter(p=>nameMatches(name,p.daemon_name)&&p.power_name);
+    const actual=catalogue.find(p=>nameMatches(name,p.daemon_name))?.daemon_name||name;
+    // Only the four final equipped powers enter team role, coverage and synergy.
+    // Project build planner implements level-by-level skip/replacement and stats.
+    const plan=window.RHBuild?.plan?.(actual,doctrine||"Hybrid / Adaptive");
+    const list=plan?.finalPowers?.slice(0,4)||catalogue.slice(0,4);
     const counts=Object.fromEntries(CATS.map(c=>[c,0]));
     const abilities=[];
     list.forEach(p=>{if(p.category in counts)counts[p.category]++;if(p.abilities)abilities.push(String(p.abilities));});
     const total=sum(Object.values(counts));
     const vec=Object.fromEntries(CATS.map(c=>[c,total?counts[c]/total:0]));
-    const levels=new Set(list.map(p=>Number(p.level)));
+    const levels=new Set(catalogue.map(p=>Number(p.level)));
+    const unclassified=list.length-total;
     return {name,list,counts,vec,total,levels,abilities,ready:total>0,
-      caveat:name==="Jolt"&&list.some(p=>p.daemon_name==="Volt")?"Jolt evaluated using the existing Volt power rows.":null
+      catalogueCount:catalogue.length,slotCount:list.length,unclassified,
+      stats:plan?.counts||null,finalPowers:list,
+      caveat:name==="Jolt"&&catalogue.some(p=>p.daemon_name==="Volt")?
+        "Jolt evaluated using existing Volt power rows.":null
     };
   }
   function doctrineScore(powerCounts,doctrine){
@@ -121,7 +130,7 @@
     return [1,2,3].map(i=>({
       slot:i,daemon:$("synDaemon"+i).value,
       doctrine:$("synDoctrine"+i).value
-    })).filter(x=>x.daemon).map(m=>({...m,stats:known(m.daemon)}));
+    })).filter(x=>x.daemon).map(m=>({...m,stats:known(m.daemon,m.doctrine)}));
   }
   function displaySelection(members){
     const output=$("synergyOutput");
@@ -154,23 +163,24 @@
     if(pressure.length&&damage.length&&pressure.some(x=>damage.some(y=>x.daemon!==y.daemon)))strengths.push("Control-to-strike sequencing: debuffs or denial may create attack openings.");
     if(coverage.length>=5)strengths.push("Broad category coverage: multiple combat functions are represented.");
     if(score?.combos.length)strengths.push(...score.combos.slice(0,2).map(x=>"Potential interaction: "+x+"."));
-    if(!strengths.length)strengths.push("The available moves provide some shared pressure, but no clear cross-role combo dominates yet.");
+    if(!strengths.length)strengths.push("The final equipped moves provide some shared pressure, but no clear cross-role combo dominates.");
 
     const weaknesses=[];
     if(!sustain.length)weaknesses.push("Limited protection/recovery: few documented Guard or Heal options in this team.");
     if(allC.Control<.13&&allC.Weaken<.13)weaknesses.push("Limited lockdown or debuffs against hostile runners.");
     if(allC.Hit<.25)weaknesses.push("Low documented direct-damage coverage.");
     if(gaps.length)weaknesses.push("Thin or absent roles: "+gaps.map(c=>ROLE[c]).join(", ")+".");
-    if(pending.length)weaknesses.push("Uncertain: "+pending.map(x=>x.daemon).join(", ")+" has no populated move catalogue yet; its contribution cannot be reliably scored.");
+    if(pending.length)weaknesses.push("Uncertain: "+pending.map(x=>x.daemon).join(", ")+" has no documented final four-slot loadout yet; its contribution cannot be reliably scored.");
     if(score&&score.pairs.some(p=>p.score<45))weaknesses.push("Some pairings share roles without offering strong cross-category setup.");
     if(!weaknesses.length)weaknesses.push("No obvious category gap in the current moves; effectiveness still depends on level, choices and encounter.");
 
     const lines=[];
-    if(score)lines.push('<div class="synergy-metric"><strong>'+score.index+'<small>/ 100</small></strong><div><span>RELATIVE TEAM FIT</span><p>Heuristic role complement, cross-daemon setup, and coverage. Not a win-rate or a published combat formula.</p></div></div>');
+    if(score)lines.push('<div class="synergy-metric"><strong>'+score.index+'<small>/ 100</small></strong><div><span>RELATIVE TEAM FIT</span><p>Based only on each daemon’s final four equipped powers after levels 1–10, including skips and replacements. Comparative heuristic, not a win-rate.</p></div></div>');
     else lines.push('<div class="synergy-note">Provisional analysis: fewer than two selected daemons have documented powers. Role scoring will activate when their catalogue entries exist.</div>');
     lines.push('<div class="synergy-members">'+members.map(m=>{
       const roles=m.stats.ready?dominant[m.daemon].slice(0,3).map(c=>ROLE[c]).join(" · ")||"Unclassified":"Move data pending";
-      return '<div class="synergy-member"><div><b>'+escape(m.daemon)+'</b><span>'+escape(m.doctrine||"Doctrine: None (open role)")+'</span></div><small>'+escape(roles)+'</small><small>'+m.stats.total+' documented moves'+(m.stats.caveat?' · '+escape(m.stats.caveat):'')+'</small></div>';
+      return '<div class="synergy-member"><div><b>'+escape(m.daemon)+'</b><span>'+escape(m.doctrine||"Doctrine: None (balanced loadout)")+'</span></div><small>'+escape(roles)+'</small><small>'+m.stats.slotCount+'/4 final active powers · '+m.stats.catalogueCount+' catalogue choices</small>'+
+        '<small>'+m.stats.finalPowers.map(p=>escape(p.power_name)).join(' • ')+(m.stats.caveat?' · '+escape(m.stats.caveat):'')+'</small></div>';
     }).join("")+'</div>');
     if(score){
       lines.push('<div class="synergy-section"><h3>PAIR COMPLEMENT</h3><div class="synergy-pairs">'+score.pairs.map(p=>{
@@ -184,10 +194,10 @@
     let altHtml='<div class="synergy-section"><h3>ALTERNATIVES FOR YOUR PLAYSTYLE</h3>';
     if(alternatives.length)altHtml+='<p class="muted">Keeping the first daemon as your anchor, these substitutes can improve the modeled balance of moves and selected doctrines.</p>'+
       '<div class="synergy-alts">'+alternatives.map(a=>'<div><div><b>'+escape(a.name)+'</b><span>'+escape(a.doctrine||"None")+'</span></div><p>Replace '+escape(a.replaces)+'. '+escape(a.reason)+'</p><small>Suggested team fit '+a.score+'/100'+(score?' · '+(a.score-score.index>=0?'+':'')+(a.score-score.index)+' vs. selected team':'')+'</small></div>').join("")+'</div>';
-    else altHtml+='<p class="muted">No evidence-supported, stronger replacement was identified for the current anchor and doctrines. Try changing a doctrine or add more power data for the upcoming daemons.</p>';
+    else altHtml+='<p class="muted">No stronger four-slot final loadout replacement was supported by the currently documented powers. Try changing a doctrine or adding powers for upcoming daemons.</p>';
     altHtml+='</div>';
     lines.push(altHtml);
-    lines.push('<p class="synergy-disclaimer">Analysis reflects the current move records and doctrine weights. The optional doctrines describe intended specialization; they do not assert that a specific daemon has already learned every move needed for that path. Future types remain provisional until populated.</p>');
+    lines.push('<p class="synergy-disclaimer">Each daemon is modeled with four final active power slots (never every move learned across ten levels). Skip keeps existing powers; new moves may replace equipped slots. Results use current move data and optional doctrine weights, not unpublished combat formulas. Future types remain provisional.</p>');
     output.innerHTML=lines.join("");
     notes.textContent=score?members.length+" selected // "+ready.length+" with known powers // team analysis ready":
       members.length+" selected // "+ready.length+" with known powers // preliminary only";
@@ -201,7 +211,7 @@
     for(let slot=1;slot<members.length;slot++){
       for(const name of DAEMONS){
         if(name===first.daemon||currentNames.has(name))continue;
-        const stats=known(name);
+        const stats=known(name,members[slot].doctrine);
         if(!stats.ready)continue;
         const options=[members[slot].doctrine,""].filter((x,i,a)=>a.indexOf(x)===i);
         for(const doctrine of options){
@@ -255,7 +265,7 @@
     update();
   }
   window.RHSynergy={refresh:function(){latest();refresh();update();},
-    evaluate:function(members){return teamScore(members.map(m=>({...m,stats:known(m.daemon)})));}};
+    evaluate:function(members){return teamScore(members.map(m=>({...m,stats:known(m.daemon,m.doctrine)})));}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize);
   else initialize();
 })();
