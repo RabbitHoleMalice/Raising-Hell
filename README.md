@@ -20,11 +20,17 @@ The present power taxonomy supports six high-level build doctrines:
 6. **Hybrid / Adaptive** — balanced multi-role coverage
 
 ## Level progression and recommendation model
-Daemons progress from **level 1 through level 10**, gaining exactly **one allocation point at each level**. Each point is assigned to one of the four statistics: Integrity, Firewall, Force, or Clock. Each level can also unlock **one new move** from that level's set of choices.
 
-Build paths now search across both move and stat allocations for all ten levels, scoring doctrine preferences, ability-description cues, and cross-level category synergy (Boost→Hit, Weaken→Hit, Guard+Wall, Guard+Heal, Control+Weaken, Heal+Boost, Wall+Control). The optimizer gives explicit bonuses for patterns such as "uses Firewall as Force," but does not claim access to unpublished game combat formulas or starting/base stats.
+Daemons advance through **levels 1–10**, gaining **one stat point at each level**, assigned to Integrity, Firewall, Force or Clock.
 
-Manual mode provides one stat dropdown and one move dropdown per level, followed by analysis of point distribution, build identity, role coverage, synergies and confidence.
+Every level also offers a **move decision**: learn an available move or **Skip — keep powers unchanged**. A daemon can equip **no more than four powers at any time**. A learned move fills a free slot; once all four slots are filled, choosing another move **replaces one existing slot**.
+
+Recommended paths now search through add/skip/replace decisions as well as stat allocations. Recommendations show the final four-slot loadout and the full progression history, including replacement decisions. The heuristic weighs final equipped power categories, description cues, doctrine weights and interactions. It never counts discarded earlier moves as active in the final build analysis.
+
+Manual mode provides a stat choice, move-or-skip decision and, when required, an explicit occupied-slot replacement selector at each level. The four final equipped powers are displayed separately from the move history, and only those active powers count toward final synergy and role coverage.
+
+**Daemon Synergy** applies the same four-slot final-loadout optimizer to each selected daemon and optional doctrine, including Jolt/Volt naming compatibility, before comparing two- or three-daemon team synergy. Future unknown daemons remain provisional. Scores are relative heuristics, not guaranteed battle results.
+
 
 ## Source synchronization and manual editing
 The **Data** page includes authenticated actions to:
