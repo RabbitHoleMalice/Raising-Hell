@@ -34,8 +34,8 @@
     if(!candidate)return 0;
     var s=0;
     for(var p of picks)for(var rule of state.rules){
-      if(rule.doctrine_name && rule.doctrine_name!==doc)continue;
-      if(pair(p.category,candidate.category)===pair(rule.category_a,rule.category_b))s+=Number(rule.bonus)||0;
+      if((rule.doctrine_name||rule.doctrine) && (rule.doctrine_name||rule.doctrine)!==doc)continue;
+      if(pair(p.category,candidate.category)===pair(rule.category_a||rule.a,rule.category_b||rule.b))s+=Number(rule.bonus)||0;
     }
     return s;
   }
@@ -204,8 +204,8 @@
     const pairs=[];
     for(let i=0;i<equipped.length;i++)for(let j=i+1;j<equipped.length;j++)
       for(const rule of state.rules)
-        if(pair(equipped[i].category,equipped[j].category)===pair(rule.category_a,rule.category_b))
-          pairs.push(rule.rationale);
+        if(pair(equipped[i].category,equipped[j].category)===pair(rule.category_a||rule.a,rule.category_b||rule.b))
+          pairs.push(rule.rationale||rule.reason);
     const lines=[
       (manual?"Closest final build identity: ":"Recommended doctrine: ")+identity,
       "FOUR-SLOT FINAL LOADOUT\n"+equipped.length+"/4 equipped"+
