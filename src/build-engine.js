@@ -13,7 +13,8 @@
     "Control & Debuffs":{Integrity:1,Firewall:1.6,Force:2,Clock:5},
     "Healing & Buffs":{Integrity:5,Firewall:3.4,Force:1,Clock:1.5},
     "Protection":{Integrity:4.2,Firewall:5,Force:.5,Clock:2.3},
-    "Hybrid / Adaptive":{Integrity:3,Firewall:3,Force:3,Clock:3}
+    "Hybrid / Adaptive":{Integrity:3,Firewall:3,Force:3,Clock:3},
+    "Stealth":{Integrity:1,Firewall:2,Force:1.5,Clock:5}
   };
   var tips={
     Integrity:"sustain and resilience",
@@ -62,9 +63,15 @@
       "Strong Defense":/block|firewall|resist|reduce|integrity|shield/,
       "Control & Debuffs":/clock|slow|stun|force -|cannot|lock|disable|vanish|weaken/,
       "Healing & Buffs":/heal|restor|repa|buff|increase|boost|integrity/,
-      "Protection":/guard|barrier|shield|wall|block|cannot|prevent|firewall/
+      "Protection":/guard|barrier|shield|wall|block|cannot|prevent|firewall/,
+      "Stealth":/stealth|invisib|hidden|conceal|cloak|shadow|ghost|undetect|silent|sneak|evad|vanish|disappear|unseen|mask|ambush|blind|trace|detect|jam|disrupt|decoy|distract|divert|misdirect/
     };
-    if(cues[doc]&&cues[doc].test(txt))score+=1.1;
+    if(cues[doc]&&cues[doc].test(txt))score+=doc==="Stealth"?3.4:1.1;
+    if(doc==="Stealth"){
+      if(/stealth|invisib|hidden|conceal|cloak|shadow|undetect|silent|sneak|evad|vanish|disappear|unseen|mask|ambush/.test(txt))score+=3.8;
+      if(/trace|detect|jam|blind|distract|divert|misdirect|decoy|disable|disrupt|lockdown/.test(txt))score+=2;
+      if(power.category==="Hit"&&!/silent|unseen|stealth|ambush|backstab/.test(txt))score-=1.5;
+    }
     return score;
   }
   function bonusStat(stat,counts,doc,move,picks){
@@ -74,6 +81,7 @@
     for(var p of picks.slice(-3))score+=statPowerAffinity(stat,p)*.28;
     if(doc==="Hybrid / Adaptive")score-=counts[stat]*1.5;
     else if(counts[stat]>=5)score-=(counts[stat]-4)*.8;
+    if(doc==="Stealth"&&stat==="Clock"&&move&&/stealth|invisib|hidden|conceal|cloak|shadow|evad|vanish|undetect|silent/.test((move.power_name+" "+(move.abilities||"")).toLowerCase()))score+=1.3;
     return score;
   }
 
