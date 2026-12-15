@@ -16,6 +16,7 @@
     {name:"Control & Debuffs",weights:{Control:5,Weaken:5,Wall:2},stat_weights:{Clock:5,Force:2,Firewall:1.6,Integrity:1}},
     {name:"Healing & Buffs",weights:{Heal:5,Boost:5,Guard:2},stat_weights:{Integrity:5,Firewall:3.4,Clock:1.5,Force:1}},
     {name:"Protection",weights:{Wall:5,Guard:5,Heal:3,Control:3},stat_weights:{Firewall:5,Integrity:4.2,Clock:2.3,Force:.5}},
+    {name:"Stealth",weights:{Hit:1,Weaken:4,Guard:2,Heal:0,Wall:1,Boost:2,Control:5},stat_weights:{Integrity:1,Firewall:2,Force:1.5,Clock:5}},
     {name:"Hybrid / Adaptive",weights:{Hit:2,Weaken:2,Guard:2,Heal:2,Wall:2,Boost:2,Control:2},
       stat_weights:{Integrity:3,Firewall:3,Force:3,Clock:3}}
   ];
