@@ -32,6 +32,12 @@ Manual mode provides a stat choice, move-or-skip decision and, when required, an
 **Daemon Synergy** applies the same four-slot final-loadout optimizer to each selected daemon and optional doctrine, including Jolt/Volt naming compatibility, before comparing two- or three-daemon team synergy. Future unknown daemons remain provisional. Scores are relative heuristics, not guaranteed battle results.
 
 
+### Stealth doctrine
+
+**Stealth** is available in both the Library and Daemon Synergy doctrine selectors. It favors concealment, infiltration, silent disruption, evasive movement, trace masking and controlled disengagement. The recommendation engine emphasizes **Control** and **Weaken** powers, with Clock as its highest-priority stat. Ability text that mentions stealth, invisibility, cloaking, evasion, detection avoidance, jamming or similar effects receives additional weight.
+
+Like every other doctrine, Stealth follows the ten-level progression and limits the final equipped loadout to **four powers**, with skip and replacement decisions. Recommendations are heuristic and depend on documented powers; stealth effects are never invented when a daemon does not have them.
+
 ## Source synchronization and manual editing
 The **Data** page includes authenticated actions to:
 - Fetch the current `Daemon Powers` Google spreadsheet from its public CSV export through the `raising-hell-sheet-sync` Edge Function.
