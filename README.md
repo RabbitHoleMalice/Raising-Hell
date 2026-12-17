@@ -3,21 +3,33 @@
 A Voodoo Boys / Pacifica-inspired daemon build library and analyzer.
 
 ## Current source data
-The current seed snapshot is generated from the connected Google Sheet **Daemon Powers**. At the time of import it contains:
+The current live catalog was refreshed and checked on December 17, 2026. It contains:
 - 8 daemon types: Bastion, Frost, Volt, Pyre, Swarm, Ghost, Rot, Leo
 - Levels 1–10 represented for every daemon
-- 147 named powers currently entered
+- 240 named powers (30 per daemon), with ability descriptions and categories for every move
 - 7 explicit power categories: Hit, Weaken, Guard, Heal, Wall, Boost, Control
-- Many intentionally incomplete ability/category fields; blank level rows are preserved so they can be completed later
+- 10 levels × 3 choices per daemon; original power records are preserved across doctrine changes
 
 ## Build doctrines
-The present power taxonomy supports six high-level build doctrines:
-1. **Strong Offense** — Hit + Boost with Weaken setup
-2. **Strong Defense** — Guard + Heal + Wall
-3. **Control & Debuffs** — Control + Weaken with space denial
-4. **Healing & Buffs** — Heal + Boost with defensive sustain
-5. **Protection** — Wall + Guard + Control/Heal
-6. **Hybrid / Adaptive** — balanced multi-role coverage
+
+The live catalog now has **17 doctrine paths**: the original Strong Offense, Strong Defense, Control & Debuffs, Healing & Buffs, Protection, Hybrid / Adaptive and Stealth, plus:
+
+1. **Condition Warfare** — status application followed by a move that exploits conditions.
+2. **Tempo / Initiative** — own Clock boosts, enemy Clock reductions, first-action pressure, and speed-scaled attacks.
+3. **Firewall Assault** — Firewall boosting and attacks explicitly using Firewall as Force.
+4. **Attrition / Leech** — damage, life-steal, integrity recovery and defensive sustain.
+5. **Lockdown / Containment** — swap/recall denial, jackout prevention, move locks and forced deck returns.
+6. **Blackwall Breach** — documented Blackwall-damage attacks and supporting containment.
+7. **Relay / Handoff** — explicitly transferrable buffs, especially Rot and Swarm handoff moves.
+8. **Execution / Finisher** — target-health thresholds, percentage damage and enemy-defense softening.
+9. **Counterstrike** — reflective/reactive defenses, conditional retaliation and recovery.
+10. **Momentum / Buff Stack** — self-buffs followed by attacks that explicitly gain strength per active buff.
+
+The database contains **33 doctrine-specific category synergy rules**, and `src/power-analysis.js` now derives **named mechanic-level combinations from actual power descriptions** rather than category labels alone. A doctrine is marked provisional if its core ability is not documented for the selected daemon. Alternative supported paths and candidate two-power routes are shown under Library analysis.
+
+The Synergy tab scores the *final four powers* on each daemon, displays named cross-daemon move combos with prerequisite warnings, and first prefilters replacements before running complete build searches.
+
+See [Synergy Research](docs/SYNERGY_RESEARCH.md) for evidence-based examples and caveats.
 
 ## Level progression and recommendation model
 
