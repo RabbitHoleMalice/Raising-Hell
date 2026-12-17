@@ -23,7 +23,8 @@
     "Blackwall Breach":{Integrity:2,Firewall:5,Force:4,Clock:1},
     "Relay / Handoff":{Integrity:3,Firewall:3,Force:1,Clock:4},
     "Execution / Finisher":{Integrity:1,Firewall:1,Force:5,Clock:4},
-    "Counterstrike":{Integrity:4,Firewall:4,Force:3,Clock:1}
+    "Counterstrike":{Integrity:4,Firewall:4,Force:3,Clock:1},
+    "Momentum / Buff Stack":{Integrity:1,Firewall:3,Force:4,Clock:3}
   };
   var tips={
     Integrity:"sustain and resilience",
