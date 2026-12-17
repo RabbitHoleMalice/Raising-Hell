@@ -50,6 +50,20 @@ Manual mode provides a stat choice, move-or-skip decision and, when required, an
 
 Like every other doctrine, Stealth follows the ten-level progression and limits the final equipped loadout to **four powers**, with skip and replacement decisions. Recommendations are heuristic and depend on documented powers; stealth effects are never invented when a daemon does not have them.
 
+## Purpose-led team recommendation
+
+The **Synergy** tab contains a second, independent **Find My Team** tool below its manual three-daemon selectors. It accepts five dropdowns:
+
+1. **Team purpose** (required): choose a tactical mission, such as assault, infiltration, defensive hold, containment, Blackwall breach, attrition, buffs/handoff, status warfare, tempo, execution, counterattack or a balanced response.
+2. **Doctrine choice** (required): pins the doctrine of the first recommended daemon.
+3. **Doctrine choice** (optional): pins the second daemon's doctrine, or lets the recommender choose.
+4. **Doctrine choice** (optional): pins the third daemon's doctrine, or lets the recommender choose.
+5. **Secondary purpose** (optional): gives another mission objective weight without replacing the primary goal.
+
+The recommender proposes **three distinct documented daemons** and their matching doctrines, using the existing 240-move catalog, doctrine weights and known mechanical interactions. It first screens candidates using documented abilities and preliminary four-move loadouts, then verifies the recommended lineup using the actual level-1-to-10, four-slot path optimizer. An **Apply to Team Analysis** button copies the proposed members and doctrines to the existing three manual team selectors for the full synergy comparison. Remove an optional member there to analyze a pair.
+
+The tool is **read-only** and does not alter power records, admin permissions, the Vault or Nanchon data. Future daemon types without documented powers are excluded from firm recommendations rather than assigned invented abilities. Results are comparisons and suggestions, not claims about guaranteed combat outcomes.
+
 ## Source synchronization and manual editing
 The **Data** page includes authenticated actions to:
 - Fetch the current `Daemon Powers` Google spreadsheet from its public CSV export through the `raising-hell-sheet-sync` Edge Function.
