@@ -336,7 +336,7 @@
     });
     update();
   }
-  window.RHSynergy={refresh:function(){latest();refresh();update();},
+  window.RHSynergy={refresh:function(){latest();refresh();update();window.RHTeamRecommender?.refresh?.();},
     evaluate:function(members){return teamScore(members.map(m=>({...m,stats:known(m.daemon,m.doctrine)})));}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize);
   else initialize();
