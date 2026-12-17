@@ -271,6 +271,15 @@
         "\nThese match aspects of this loadout; selecting a doctrine generates its own optimized four-slot build.");
       const daemon=equipped[0]?.daemon_name||$("daemonSelect")?.value;
       const pool=state.powers.filter(p=>p.daemon_name===daemon&&p.power_name);
+      const support=analyzer.pathSupport(pool,identity);
+      if(!support.supported)lines.push("DOCTRINE SUPPORT WARNING\\n"+
+        support.reason+" Missing: "+support.missing.join("; ")+
+        "\\nThe optimizer will still produce a provisional loadout, but should not be read as documented support for the core mechanic.");
+      const routes=analyzer.routePossibilities(pool,state.profiles,7)
+        .filter(route=>route.name!==identity);
+      if(routes.length)lines.push("MORE SOURCE-SUPPORTED PATHS FOR "+daemon.toUpperCase()+
+        "\\n"+routes.map(r=>r.name).join(" • ")+
+        "\\nThese are candidate build paths using the current complete catalog, not free additional active powers.");
       const activeIds=new Set(equipped.map(p=>String(p.id)));
       const alternatives=analyzer.catalogueCombos(pool,identity,20)
         .filter(c=>!(activeIds.has(String(c.first.id))&&activeIds.has(String(c.second.id))))
