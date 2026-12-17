@@ -712,3 +712,11 @@ body[data-page="synergy"]{
  .team-request{padding:11px}
  .team-request-heading{gap:7px}
  .team-suggestion-heading{align-items:flex-start}}
+
+
+/* Create My Team: purposes above three optional doctrine choices. */
+.team-request-grid.team-purpose-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.team-request-grid.team-doctrine-row{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+@media(max-width:620px){
+  .team-request-grid.team-purpose-row,.team-request-grid.team-doctrine-row{grid-template-columns:1fr}
+}
