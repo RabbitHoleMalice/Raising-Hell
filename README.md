@@ -52,14 +52,17 @@ Like every other doctrine, Stealth follows the ten-level progression and limits 
 
 ## Purpose-led team recommendation
 
-The **Synergy** tab includes **Create My Team**, an independent mission-led recommender below its manual three-daemon selectors. The five dropdowns appear in two rows:
+The **Synergy** tab includes **Create My Team**, a mission-led recommender beneath the manual three-daemon selectors. It offers **three purpose dropdowns in one row**:
 
-- **First row:** 1. **Team purpose** (required), and 2. **Secondary purpose** (optional).
-- **Second row:** 3, 4 and 5. **Doctrine choice** (each optional). Leave any or all unset to let the recommender assign complementary doctrines.
+1. **Team purpose** — required; defines the team's main mission.
+2. **Secondary purpose** — optional; provides a supporting objective.
+3. **Additional team purpose** — optional; adds a third, lower-weight objective.
 
-The recommender proposes **three distinct documented daemons** and their matching doctrines, using the existing 240-move catalog, doctrine weights and known mechanical interactions. It screens candidates using documented abilities and preliminary four-move loadouts, then verifies the recommended lineup using the actual level-1-to-10, four-slot path optimizer. **Apply to Team Analysis** copies the proposed members and doctrines to the existing three manual team selectors for the full synergy comparison; remove one member there to analyze a pair.
+**No doctrine selection is required or offered in Create My Team.** The app assigns complementary doctrines to all three suggested daemons automatically based on the selected purposes, documented move mechanics, and doctrine profiles. The primary purpose receives the most weight, followed by the secondary and additional purposes. Optional purposes may be left blank.
 
-The tool is **read-only**. It does not alter power records, admin permissions, the Vault or Nanchon data. Future daemon types without documented powers are excluded from firm recommendations rather than assigned invented abilities. Results are comparative suggestions, not guaranteed combat outcomes.
+Recommendations use the existing 240-move catalog and verify each selected daemon's final four-slot build through the level-1-to-10 path optimizer. The **Apply to Team Analysis** action fills the existing manual daemon and doctrine selectors, where the runner can modify the team or remove a member to compare a pair.
+
+The tool is **read-only**, with no changes to source powers, admin permissions, the Vault or Nanchon data. Future daemon types without documented moves remain excluded from firm recommendations. Results are comparative, not guaranteed combat outcomes.
 
 ## Source synchronization and manual editing
 The **Data** page includes authenticated actions to:
