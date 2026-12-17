@@ -17,6 +17,15 @@
     {name:"Healing & Buffs",weights:{Heal:5,Boost:5,Guard:2},stat_weights:{Integrity:5,Firewall:3.4,Clock:1.5,Force:1}},
     {name:"Protection",weights:{Wall:5,Guard:5,Heal:3,Control:3},stat_weights:{Firewall:5,Integrity:4.2,Clock:2.3,Force:.5}},
     {name:"Stealth",weights:{Hit:1,Weaken:4,Guard:2,Heal:0,Wall:1,Boost:2,Control:5},stat_weights:{Integrity:1,Firewall:2,Force:1.5,Clock:5}},
+    {name:"Condition Warfare",weights:{"Hit":4,"Weaken":5,"Guard":1,"Heal":1,"Wall":1,"Boost":2,"Control":3},stat_weights:{"Integrity":1,"Firewall":1,"Force":4,"Clock":4}},
+    {name:"Tempo / Initiative",weights:{"Hit":4,"Weaken":3,"Guard":1,"Heal":0,"Wall":0,"Boost":5,"Control":3},stat_weights:{"Integrity":1,"Firewall":1,"Force":3,"Clock":5}},
+    {name:"Firewall Assault",weights:{"Hit":4,"Weaken":2,"Guard":4,"Heal":2,"Wall":4,"Boost":4,"Control":1},stat_weights:{"Integrity":3,"Firewall":5,"Force":2,"Clock":1}},
+    {name:"Attrition / Leech",weights:{"Hit":3,"Weaken":4,"Guard":3,"Heal":5,"Wall":1,"Boost":1,"Control":2},stat_weights:{"Integrity":5,"Firewall":3,"Force":2,"Clock":1}},
+    {name:"Lockdown / Containment",weights:{"Hit":2,"Weaken":4,"Guard":2,"Heal":0,"Wall":3,"Boost":1,"Control":5},stat_weights:{"Integrity":2,"Firewall":3,"Force":1,"Clock":5}},
+    {name:"Blackwall Breach",weights:{"Hit":4,"Weaken":2,"Guard":3,"Heal":1,"Wall":5,"Boost":3,"Control":2},stat_weights:{"Integrity":2,"Firewall":5,"Force":4,"Clock":1}},
+    {name:"Relay / Handoff",weights:{"Hit":1,"Weaken":2,"Guard":3,"Heal":3,"Wall":1,"Boost":5,"Control":3},stat_weights:{"Integrity":3,"Firewall":3,"Force":1,"Clock":4}},
+    {name:"Execution / Finisher",weights:{"Hit":5,"Weaken":4,"Guard":0,"Heal":1,"Wall":0,"Boost":2,"Control":3},stat_weights:{"Integrity":1,"Firewall":1,"Force":5,"Clock":4}},
+    {name:"Counterstrike",weights:{"Hit":4,"Weaken":2,"Guard":5,"Heal":3,"Wall":2,"Boost":2,"Control":1},stat_weights:{"Integrity":4,"Firewall":4,"Force":3,"Clock":1}},
     {name:"Hybrid / Adaptive",weights:{Hit:2,Weaken:2,Guard:2,Heal:2,Wall:2,Boost:2,Control:2},
       stat_weights:{Integrity:3,Firewall:3,Force:3,Clock:3}}
   ];
@@ -86,6 +95,24 @@
   function dominantCategories(x){
     return CATS.filter(c=>x.vec[c]>=.17).sort((a,b)=>x.vec[b]-x.vec[a]);
   }
+  function mechanicalLinks(a,b){
+    const engine=window.RHPowerAnalysis;
+    if(!engine)return [];
+    const links=[];
+    for(const left of a.finalPowers||[])for(const right of b.finalPowers||[]){
+      for(const match of engine.combinations(left,right,{sameDaemon:false})){
+        links.push({...match,
+          fromDaemon:nameMatches(a.name,match.first.daemon_name)?a.name:b.name,
+          toDaemon:nameMatches(b.name,match.second.daemon_name)?b.name:a.name});
+      }
+    }
+    const unique=new Map();
+    for(const c of links){
+      const k=c.id+"|"+String(c.first.id)+"|"+String(c.second.id);
+      if(!unique.has(k)||unique.get(k).weight<c.weight)unique.set(k,c);
+    }
+    return [...unique.values()].sort((x,y)=>y.weight-x.weight).slice(0,7);
+  }
   function pairScore(a,b,doctrineA,doctrineB){
     // Distinct roles and ability-based two-way combo score, with overlap penalty.
     let complement=0,overlap=0,combo=0;
@@ -107,7 +134,10 @@
     if(ready.length<2)return null;
     const pairings=[];
     for(let i=0;i<ready.length;i++)for(let j=i+1;j<ready.length;j++){
-      pairings.push({a:ready[i],b:ready[j],score:pairScore(ready[i].stats,ready[j].stats,ready[i].doctrine,ready[j].doctrine)});
+      const specific=mechanicalLinks(ready[i].stats,ready[j].stats);
+      const benefit=Math.min(15,Math.round(specific.slice(0,3).reduce((acc,c)=>acc+c.weight,0)*.65));
+      const baseline=pairScore(ready[i].stats,ready[j].stats,ready[i].doctrine,ready[j].doctrine);
+      pairings.push({a:ready[i],b:ready[j],score:Math.min(100,baseline+benefit),specific});
     }
     const cats=Object.fromEntries(CATS.map(c=>[c,ready.reduce((acc,m)=>acc+m.stats.vec[c],0)/ready.length]));
     const active=[];
@@ -123,6 +153,7 @@
       coverage:cats,
       pairs:pairings,
       combos:[...new Set(active.map(x=>x.what))].slice(0,4),
+      powerCombos:pairings.flatMap(p=>p.specific).sort((a,b)=>b.weight-a.weight).slice(0,8),
       observed:ready.length,
       possible:members.length
     };
@@ -188,6 +219,17 @@
         return '<div><b>'+escape(p.a.daemon)+' + '+escape(p.b.daemon)+'</b><span>'+p.score+' / 100</span><div class="synergy-meter"><i style="width:'+p.score+'%"></i></div></div>';
       }).join("")+'</div></div>');
     }
+    if(score){
+      const documented=(score.powerCombos||[]).slice(0,6);
+      lines.push('<div class="synergy-section synergy-power-links"><h3>POWER-TO-POWER COMBO SUGGESTIONS</h3>'+
+        (documented.length?'<div class="synergy-power-list">'+documented.map(c=>
+          '<div class="synergy-power-link"><strong>'+escape(c.name)+'</strong>'+
+          '<div class="synergy-power-pair">'+escape(c.fromDaemon)+' · '+escape(c.first.power_name)+
+          ' → '+escape(c.toDaemon)+' · '+escape(c.second.power_name)+'</div>'+
+          '<p>'+escape(c.why)+'</p></div>').join("")+'</div>':
+          '<p class="muted">No specific cross-daemon mechanical pairing is documented among the selected final four-slot loadouts. The category-level complement score still applies.</p>')+
+        '<p class="muted synergy-combo-warning">Only equipped powers count. Timing, duration, swap rules and prerequisites can affect whether a suggested sequence works in combat.</p></div>');
+    }
     lines.push('<div class="synergy-two"><section class="synergy-section"><h3>STRENGTHS</h3><ul>'+strengths.map(x=>'<li>'+escape(x)+'</li>').join("")+'</ul></section>'+
       '<section class="synergy-section"><h3>WEAKNESSES</h3><ul>'+weaknesses.map(x=>'<li>'+escape(x)+'</li>').join("")+'</ul></section></div>');
 
@@ -212,10 +254,10 @@
     for(let slot=1;slot<members.length;slot++){
       for(const name of DAEMONS){
         if(name===first.daemon||currentNames.has(name))continue;
-        const stats=known(name,members[slot].doctrine);
-        if(!stats.ready)continue;
         const options=[members[slot].doctrine,""].filter((x,i,a)=>a.indexOf(x)===i);
         for(const doctrine of options){
+          const stats=known(name,doctrine);
+          if(!stats.ready)continue;
           const hypothetical=members.map((m,i)=>i===slot?{...m,daemon:name,stats,doctrine}:m);
           const candidate=teamScore(hypothetical);
           if(!candidate)continue;
