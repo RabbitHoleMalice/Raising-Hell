@@ -258,6 +258,50 @@
           <button class="nav-btn" id="synergyReset" type="button">CLEAR TEAM</button>
           <span class="muted" id="synergyStatus" aria-live="polite">Choose at least two daemons.</span>
         </div>
+
+        <section class="team-request" aria-labelledby="teamRequestTitle">
+          <div class="team-request-heading">
+            <span class="team-request-mark" aria-hidden="true"></span>
+            <div>
+              <span class="eyebrow">NANCHON // COOPERATIVE PATHFINDER</span>
+              <h3 id="teamRequestTitle">FIND MY TEAM</h3>
+              <p>Tell the Net what you need. Pick your purpose and intended doctrine; leave the other doctrines open for the system to choose complementary builds.</p>
+            </div>
+          </div>
+          <div class="team-request-grid">
+            <label>1. Team purpose
+              <select id="teamPrimaryPurpose" required>
+                <option value="">Choose your mission…</option>
+              </select>
+            </label>
+            <label>2. Doctrine choice
+              <select id="teamDoctrine1" required>
+                <option value="">Choose primary doctrine…</option>
+              </select>
+            </label>
+            <label>3. Doctrine choice (optional)
+              <select id="teamDoctrine2">
+                <option value="">Let the Net choose…</option>
+              </select>
+            </label>
+            <label>4. Doctrine choice (optional)
+              <select id="teamDoctrine3">
+                <option value="">Let the Net choose…</option>
+              </select>
+            </label>
+            <label>5. Secondary purpose (optional)
+              <select id="teamSecondaryPurpose">
+                <option value="">None — focus on primary purpose</option>
+              </select>
+            </label>
+          </div>
+          <div class="team-request-actions">
+            <button type="button" class="primary" id="teamSuggestBtn">RECOMMEND MY TEAM</button>
+            <span id="teamSuggestStatus" class="muted" role="status" aria-live="polite">Suggestions use the documented powers, doctrine weights and final four-slot builds.</span>
+          </div>
+          <div class="team-suggestion-output hidden" id="teamSuggestOutput" aria-live="polite"></div>
+          <div class="team-request-credit">SOURCE / CREATOR: jⒶ883rw0c%7C&lt;</div>
+        </section>
       </section>
       <section class="panel synergy-results-panel">
         <div class="panel-head"><h3>COOPERATIVE DIVE ANALYSIS</h3><span class="chip">ROLE &amp; DOCTRINE MATCH</span></div>
@@ -276,5 +320,6 @@
   <script src="src/app.js"></script>
   <script src="src/data-admin.js"></script>
   <script src="src/synergy.js"></script>
+  <script src="src/team-recommender.js"></script>
 </body>
 </html>
