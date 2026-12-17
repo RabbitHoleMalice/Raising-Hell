@@ -264,34 +264,36 @@
             <span class="team-request-mark" aria-hidden="true"></span>
             <div>
               <span class="eyebrow">NANCHON // COOPERATIVE PATHFINDER</span>
-              <h3 id="teamRequestTitle">FIND MY TEAM</h3>
-              <p>Tell the Net what you need. Pick your purpose and intended doctrine; leave the other doctrines open for the system to choose complementary builds.</p>
+              <h3 id="teamRequestTitle">CREATE MY TEAM</h3>
+              <p>Tell the Net your mission. Choose one or two purposes and optionally specify doctrines, or let the system select complementary builds.</p>
             </div>
           </div>
-          <div class="team-request-grid">
+          <div class="team-request-grid team-purpose-row">
             <label>1. Team purpose
               <select id="teamPrimaryPurpose" required>
                 <option value="">Choose your mission…</option>
               </select>
             </label>
-            <label>2. Doctrine choice
-              <select id="teamDoctrine1" required>
-                <option value="">Choose primary doctrine…</option>
+            <label>2. Secondary purpose (optional)
+              <select id="teamSecondaryPurpose">
+                <option value="">None — focus on primary purpose</option>
               </select>
             </label>
+          </div>
+          <div class="team-request-grid team-doctrine-row">
             <label>3. Doctrine choice (optional)
-              <select id="teamDoctrine2">
+              <select id="teamDoctrine1">
                 <option value="">Let the Net choose…</option>
               </select>
             </label>
             <label>4. Doctrine choice (optional)
-              <select id="teamDoctrine3">
+              <select id="teamDoctrine2">
                 <option value="">Let the Net choose…</option>
               </select>
             </label>
-            <label>5. Secondary purpose (optional)
-              <select id="teamSecondaryPurpose">
-                <option value="">None — focus on primary purpose</option>
+            <label>5. Doctrine choice (optional)
+              <select id="teamDoctrine3">
+                <option value="">Let the Net choose…</option>
               </select>
             </label>
           </div>
