@@ -14,7 +14,16 @@
     "Healing & Buffs":{Integrity:5,Firewall:3.4,Force:1,Clock:1.5},
     "Protection":{Integrity:4.2,Firewall:5,Force:.5,Clock:2.3},
     "Hybrid / Adaptive":{Integrity:3,Firewall:3,Force:3,Clock:3},
-    "Stealth":{Integrity:1,Firewall:2,Force:1.5,Clock:5}
+    "Stealth":{Integrity:1,Firewall:2,Force:1.5,Clock:5},
+    "Condition Warfare":{Integrity:1,Firewall:1,Force:4,Clock:4},
+    "Tempo / Initiative":{Integrity:1,Firewall:1,Force:3,Clock:5},
+    "Firewall Assault":{Integrity:3,Firewall:5,Force:2,Clock:1},
+    "Attrition / Leech":{Integrity:5,Firewall:3,Force:2,Clock:1},
+    "Lockdown / Containment":{Integrity:2,Firewall:3,Force:1,Clock:5},
+    "Blackwall Breach":{Integrity:2,Firewall:5,Force:4,Clock:1},
+    "Relay / Handoff":{Integrity:3,Firewall:3,Force:1,Clock:4},
+    "Execution / Finisher":{Integrity:1,Firewall:1,Force:5,Clock:4},
+    "Counterstrike":{Integrity:4,Firewall:4,Force:3,Clock:1}
   };
   var tips={
     Integrity:"sustain and resilience",
@@ -72,6 +81,7 @@
       if(/trace|detect|jam|blind|distract|divert|misdirect|decoy|disable|disrupt|lockdown/.test(txt))score+=2;
       if(power.category==="Hit"&&!/silent|unseen|stealth|ambush|backstab/.test(txt))score-=1.5;
     }
+    if(window.RHPowerAnalysis)score+=window.RHPowerAnalysis.traitScore(power,doc)*0.9;
     return score;
   }
   function bonusStat(stat,counts,doc,move,picks){
@@ -89,7 +99,10 @@
   // slot or replaces one occupied slot. Skipping preserves the loadout.
   const MAX_SLOTS=4;
   const PLAN_CACHE=new Map();
+  const EQUIPPED_CACHE=new Map();
   function equippedScore(active,doc){
+    const key=doc+"|"+active.map(p=>String(p.id)).sort().join(",");
+    if(EQUIPPED_CACHE.has(key))return EQUIPPED_CACHE.get(key);
     let score=0;
     for(let i=0;i<active.length;i++){
       score+=scorePower(active[i],doc);
@@ -98,6 +111,17 @@
     const kinds=new Set(active.map(p=>p.category).filter(Boolean));
     score+=kinds.size*1.5;
     if(doc==="Hybrid / Adaptive")score+=kinds.size*2;
+    if(window.RHPowerAnalysis){
+      const candidates=window.RHPowerAnalysis.lineupCombos(active,{sameDaemon:true});
+      const bestByPair=new Map();
+      for(const c of candidates){
+        const k=[String(c.first.id),String(c.second.id)].sort().join("|");
+        if(!bestByPair.has(k)||c.weight>bestByPair.get(k))bestByPair.set(k,c.weight);
+      }
+      score+=[...bestByPair.values()].sort((a,b)=>b-a).slice(0,3).reduce((t,v)=>t+v*0.85,0);
+    }
+    if(EQUIPPED_CACHE.size>65000)EQUIPPED_CACHE.clear();
+    EQUIPPED_CACHE.set(key,score);
     return score;
   }
   function abilityAffinity(active,stats){
@@ -228,6 +252,34 @@
       "COVERAGE GAPS\n"+(missed.join(", ")||"No categorical gaps"),
       "DESIGN RULE\nOnly the final four active powers count. Skipped levels keep the existing loadout; selecting a move after all slots are filled replaces an equipped move."
     ];
+    if(window.RHPowerAnalysis){
+      const analyzer=window.RHPowerAnalysis;
+      const activeMatches=analyzer.lineupCombos(equipped,{sameDaemon:true});
+      const shown=new Set();
+      const named=[];
+      for(const c of activeMatches){
+        const key=[String(c.first.id),String(c.second.id)].sort().join("|");
+        if(shown.has(key))continue;
+        shown.add(key);named.push(c);
+        if(named.length===4)break;
+      }
+      lines.push("DOCUMENTED POWER COMBINATIONS (FINAL FOUR)\n"+
+        (named.map(c=>c.first.power_name+" → "+c.second.power_name+
+          " — "+c.name+": "+c.why).join("\n")||"No specific mechanism-level pairings in the four currently equipped moves."));
+      const altNames=scores.filter(x=>x.name!==identity).slice(0,4).map(x=>x.name);
+      if(altNames.length)lines.push("OTHER PATH IDENTITIES\n"+altNames.join(" • ")+
+        "\nThese match aspects of this loadout; selecting a doctrine generates its own optimized four-slot build.");
+      const daemon=equipped[0]?.daemon_name||$("daemonSelect")?.value;
+      const pool=state.powers.filter(p=>p.daemon_name===daemon&&p.power_name);
+      const activeIds=new Set(equipped.map(p=>String(p.id)));
+      const alternatives=analyzer.catalogueCombos(pool,identity,20)
+        .filter(c=>!(activeIds.has(String(c.first.id))&&activeIds.has(String(c.second.id))))
+        .slice(0,3);
+      if(alternatives.length)lines.push("ALTERNATIVE TWO-POWER ROUTES\n"+
+        alternatives.map(c=>c.first.power_name+" (Lv "+c.first.level+") → "+
+          c.second.power_name+" (Lv "+c.second.level+") — "+c.name).join("\n")+
+        "\nThese are options, not extra active slots; equip both within the four-slot limit.");
+    }
     if(equipped.some(p=>/firewall\s+as\s+force/i.test(p.abilities||"")))
       lines.push("STAT INTERACTION\nA final equipped move uses Firewall as Force.");
     if(missing)lines.push("DATA CONFIDENCE\n"+missing+" final power(s) have incomplete descriptions/categories.");
@@ -308,7 +360,7 @@
     breakdown(m.steps,null,true,m.warnings.join(" "));
   }
   window.RHBuild={
-    setData:function(d){state=d;PLAN_CACHE.clear();},
+    setData:function(d){state=d;PLAN_CACHE.clear();EQUIPPED_CACHE.clear();},
     plan:plan,
     capacity:MAX_SLOTS,
     recommend:renderRecommended,
