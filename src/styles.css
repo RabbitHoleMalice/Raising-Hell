@@ -646,3 +646,69 @@ body[data-page="synergy"]{
 .synergy-power-link p{font-size:11px;color:#c0dacb;line-height:1.6;margin:5px 0 0}
 .synergy-combo-warning{margin-top:10px;border-top:1px solid rgba(124,211,176,.16);padding-top:9px;font-size:10px}
 @media(max-width:650px){.synergy-power-list{grid-template-columns:1fr}}
+
+
+/* Mission-led team pathfinder, same Pacifica CRT framing as the Synergy tab. */
+.team-request{margin:20px 0 2px;padding:15px 14px 11px;border:1px solid rgba(127,220,166,.34);
+ background:linear-gradient(140deg,rgba(4,25,18,.90),rgba(4,16,13,.94)),
+ url("../assets/pacifica-net-traces.svg") center/800px 510px repeat;position:relative}
+.team-request:before,.team-request:after{content:"";position:absolute;pointer-events:none;
+ width:32px;height:38px;opacity:.35;
+ background:url("../assets/pacifica-guardian-crossroads.svg") center/contain no-repeat}
+.team-request:before{top:4px;right:8px}
+.team-request:after{bottom:5px;left:8px;transform:rotate(180deg)}
+.team-request-heading{display:flex;gap:12px;align-items:center;padding-bottom:11px;
+ border-bottom:1px solid rgba(129,213,170,.20);margin-bottom:14px}
+.team-request-mark{width:28px;height:38px;flex:none;opacity:.8;
+ background:url("../assets/pacifica-divine-circuit.svg") center/contain no-repeat;
+ filter:drop-shadow(0 0 6px rgba(115,233,169,.32))}
+.team-request-heading h3{margin:3px 0 4px!important;font-size:15px;color:#bdffd1;letter-spacing:.09em}
+.team-request-heading h3:before{display:none}
+.team-request-heading p{margin:0;color:#97c9b3;font-size:11px;line-height:1.6}
+.team-request-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.team-request-grid label{margin:0;font-size:11px;color:#a9e4c3}
+.team-request-grid select{margin-top:5px;width:100%;font-size:12px;
+ background:rgba(0,13,9,.90);border:1px solid rgba(112,212,167,.4)}
+.team-request-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0 6px}
+.team-request-actions button{font-size:11px;letter-spacing:.08em}
+.team-request-actions span{font-size:11px;line-height:1.5;flex:1}
+.team-suggestion-output{margin:13px 0 9px;border-top:1px solid rgba(108,215,170,.26);padding-top:13px}
+.team-suggestion-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.team-suggestion-heading h4,.team-suggestion-why h4{color:#bafcc9;font-size:13px;
+ margin:5px 0;letter-spacing:.09em}
+.team-suggestion-heading p{margin:4px 0 0;color:#a7cab7;font-size:11px}
+.team-suggestion-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.team-suggestion-card{min-width:0;padding:11px 12px;
+ border:1px solid rgba(111,202,167,.28);
+ background:linear-gradient(150deg,rgba(5,32,21,.91),rgba(3,16,12,.93))}
+.team-suggestion-top{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;
+ padding-bottom:9px;border-bottom:1px solid rgba(119,200,157,.17)}
+.team-suggestion-seal{display:grid;place-items:center;border:1px solid rgba(128,223,168,.5);
+ width:22px;height:23px;flex:none;color:#b7ffc7;font-size:11px}
+.team-suggestion-top>div{min-width:0;flex:1}
+.team-suggestion-top strong{font-size:14px;color:#c6ffcf;display:block}
+.team-suggestion-top small{display:block;color:#9ce2db;font-size:11px;line-height:1.5}
+.team-suggestion-choice{font-size:8px;letter-spacing:.05em;color:#87c5ad}
+.team-suggestion-cats{color:#9de3b8;font-size:10px;margin:10px 0}
+.team-suggestion-moves{display:flex;gap:5px;flex-wrap:wrap}
+.team-suggestion-moves span{border:1px solid rgba(116,207,164,.25);padding:4px 6px;
+ font-size:10px;color:#ccead5;background:rgba(2,13,9,.65)}
+.team-suggestion-caution{font-size:10px;line-height:1.5;color:#edd1a2;margin:8px 0 0}
+.team-suggestion-why{margin-top:10px;padding:12px;border:1px solid rgba(123,195,168,.25);
+ background:rgba(2,17,12,.65)}
+.team-suggestion-why p{color:#b8d9c8;font-size:11px;line-height:1.6}
+.team-suggestion-combos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.team-suggestion-combos div{padding:8px;border:1px solid rgba(117,202,166,.20);
+ background:rgba(5,25,18,.76)}
+.team-suggestion-combos b{display:block;color:#b6ffd3;font-size:11px}
+.team-suggestion-combos span{display:block;color:#8be3d3;font-size:10px;line-height:1.55;margin-top:4px}
+.team-apply-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:11px 0 0}
+.team-apply-line .muted{font-size:10px;flex:1}
+.team-request-credit{border-top:1px dashed rgba(131,212,167,.15);margin-top:10px;
+ padding-top:8px;text-align:right;color:#77b89f;letter-spacing:.07em;font-size:9px}
+@media(max-width:900px){.team-request-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .team-suggestion-cards,.team-suggestion-combos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.team-request-grid,.team-suggestion-cards,.team-suggestion-combos{grid-template-columns:1fr}
+ .team-request{padding:11px}
+ .team-request-heading{gap:7px}
+ .team-suggestion-heading{align-items:flex-start}}
