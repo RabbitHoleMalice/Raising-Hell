@@ -73,7 +73,9 @@ const DOCTRINE_TRAITS={
  "Execution / Finisher":{finisher:8,percentFinisher:7,firewallDebuff:4,guardPierce:3,conditionPayoff:4,highDamage:3},
  "Counterstrike":{reflect:8,retaliation:7,guard:5,invulnerable:4,recovery:3}
 };
+const TAG_CACHE=new WeakMap();
 function tags(power){
+ if(power&&typeof power==='object'&&TAG_CACHE.has(power))return TAG_CACHE.get(power);
  const s=String(power?.abilities||"").toLowerCase();
  const name=String(power?.power_name||"").toLowerCase();
  const t=new Set();
@@ -120,6 +122,7 @@ function tags(power){
  add("buffStrip",/wipes?\s+(?:the\s+)?target'?s?\s+buffs?/.test(s));
  add("delayedAttack",/gathers?\s+this\s+round|strikes?\s+the\s+next|vanishes?\s+this\s+round,\s*strikes?\s+the\s+next/.test(s));
  add("guardPierce",/ignores?\s+a\s+guard/.test(s));
+ if(power&&typeof power==='object')TAG_CACHE.set(power,t);
  return t;
 }
 function traitScore(power,doctrine){
