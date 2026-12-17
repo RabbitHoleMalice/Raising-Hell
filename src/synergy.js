@@ -26,6 +26,7 @@
     {name:"Relay / Handoff",weights:{"Hit":1,"Weaken":2,"Guard":3,"Heal":3,"Wall":1,"Boost":5,"Control":3},stat_weights:{"Integrity":3,"Firewall":3,"Force":1,"Clock":4}},
     {name:"Execution / Finisher",weights:{"Hit":5,"Weaken":4,"Guard":0,"Heal":1,"Wall":0,"Boost":2,"Control":3},stat_weights:{"Integrity":1,"Firewall":1,"Force":5,"Clock":4}},
     {name:"Counterstrike",weights:{"Hit":4,"Weaken":2,"Guard":5,"Heal":3,"Wall":2,"Boost":2,"Control":1},stat_weights:{"Integrity":4,"Firewall":4,"Force":3,"Clock":1}},
+    {name:"Momentum / Buff Stack",weights:{Hit:5,Weaken:1,Guard:2,Heal:1,Wall:0,Boost:5,Control:0},stat_weights:{Integrity:1,Firewall:3,Force:4,Clock:3}},
     {name:"Hybrid / Adaptive",weights:{Hit:2,Weaken:2,Guard:2,Heal:2,Wall:2,Boost:2,Control:2},
       stat_weights:{Integrity:3,Firewall:3,Force:3,Clock:3}}
   ];
