@@ -127,7 +127,7 @@
     const doctrineFit=(doctrineScore(a,doctrineA)+doctrineScore(b,doctrineB))/2;
     const defensive=(Math.max(av.Guard,bv.Guard)+Math.max(av.Heal,bv.Heal)+Math.max(av.Wall,bv.Wall))/3;
     // Normalize around a 0-100 comparative index, not a guaranteed game win-rate.
-    return Math.max(0,Math.min(100,Math.round(33+complement*13+combo*100+defensive*9+doctrineFit*11-overlap*18)));
+    return Math.max(0,Math.min(100,Math.round(26+Math.max(0,complement-1)*20+combo*35+defensive*10+doctrineFit*14-overlap*8)));
   }
   function teamScore(members){
     const ready=members.filter(m=>m.stats.ready);
@@ -135,7 +135,7 @@
     const pairings=[];
     for(let i=0;i<ready.length;i++)for(let j=i+1;j<ready.length;j++){
       const specific=mechanicalLinks(ready[i].stats,ready[j].stats);
-      const benefit=Math.min(15,Math.round(specific.slice(0,3).reduce((acc,c)=>acc+c.weight,0)*.65));
+      const benefit=Math.min(17,Math.round(specific.slice(0,3).reduce((acc,c)=>acc+c.weight,0)*.6));
       const baseline=pairScore(ready[i].stats,ready[j].stats,ready[i].doctrine,ready[j].doctrine);
       pairings.push({a:ready[i],b:ready[j],score:Math.min(100,baseline+benefit),specific});
     }
