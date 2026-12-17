@@ -247,36 +247,64 @@
   }
   function findAlternatives(members,current){
     if(!current||!members[0]?.stats.ready)return [];
-    const first=members[0];
-    // Anchor stays fixed; replace the weakest non-anchor slot without duplicate types.
-    const currentNames=new Set(members.map(x=>x.daemon));
+    const anchor=members[0];
+    const occupied=new Set(members.map(m=>m.daemon));
     const proposals=[];
+    const analyzer=window.RHPowerAnalysis;
+    const powers=latest().powers||[];
+    // Cheap document-only prefilter first; optimize full four-slot paths
+    // for the three most promising replacement scenarios, not every type.
+    const candidates=[];
     for(let slot=1;slot<members.length;slot++){
+      const doctrine=members[slot].doctrine||"";
       for(const name of DAEMONS){
-        if(name===first.daemon||currentNames.has(name))continue;
-        const options=[members[slot].doctrine,""].filter((x,i,a)=>a.indexOf(x)===i);
-        for(const doctrine of options){
-          const stats=known(name,doctrine);
-          if(!stats.ready)continue;
-          const hypothetical=members.map((m,i)=>i===slot?{...m,daemon:name,stats,doctrine}:m);
-          const candidate=teamScore(hypothetical);
-          if(!candidate)continue;
-          if(candidate.index>=current.index+3){
-            const chief=dominantCategories(stats)[0];
-            proposals.push({name,doctrine,replaces:members[slot].daemon,score:candidate.index,
-              reason:"Documented "+(ROLE[chief]||"mixed coverage")+" may better complement "+
-                first.daemon+(first.doctrine?"'s "+first.doctrine+" focus":"")+"."
-            });
+        if(occupied.has(name))continue;
+        const catalogue=powers.filter(p=>nameMatches(name,p.daemon_name)&&p.power_name);
+        if(!catalogue.length)continue;
+        const counts=Object.fromEntries(CATS.map(c=>[c,0]));
+        catalogue.forEach(p=>{if(p.category in counts)counts[p.category]++;});
+        const total=catalogue.length;
+        let rough=0;
+        for(const cat of CATS){
+          const share=counts[cat]/Math.max(total,1);
+          rough+=share*(1-(anchor.stats.vec[cat]||0))*7;
+        }
+        if(doctrine){
+          const pr=profiles().find(p=>p.name===doctrine);
+          if(pr)for(const cat of CATS)rough+=counts[cat]/Math.max(total,1)*Number(pr.weights?.[cat]||0);
+        }
+        if(analyzer){
+          const support=analyzer.pathSupport(catalogue,doctrine||"Hybrid / Adaptive");
+          if(!support.supported)rough-=6;
+          const sample=anchor.stats.finalPowers||[];
+          for(const a of sample){
+            for(const b of catalogue){
+              const hits=analyzer.combinations(a,b,{sameDaemon:false});
+              if(hits.length)rough+=Math.max(...hits.map(x=>x.weight))*.035;
+            }
           }
         }
+        candidates.push({name,slot,doctrine,rough});
       }
     }
-    const dedup=new Map();
-    for(const p of proposals.sort((a,b)=>b.score-a.score)){
-      const key=p.name+"|"+p.replaces;
-      if(!dedup.has(key))dedup.set(key,p);
+    candidates.sort((a,b)=>b.rough-a.rough);
+    for(const candidate of candidates.slice(0,3)){
+      const stats=known(candidate.name,candidate.doctrine);
+      if(!stats.ready)continue;
+      const lineup=members.map((m,i)=>i===candidate.slot?
+        {...m,daemon:candidate.name,stats,doctrine:candidate.doctrine}:m);
+      const check=teamScore(lineup);
+      if(!check||check.index<current.index+3)continue;
+      const chief=dominantCategories(stats)[0];
+      proposals.push({
+        name:candidate.name,doctrine:candidate.doctrine,
+        replaces:members[candidate.slot].daemon,score:check.index,
+        reason:"Documented "+(ROLE[chief]||"mixed coverage")+
+          " may better complement "+anchor.daemon+
+          (anchor.doctrine?"'s "+anchor.doctrine+" focus":"")+"."
+      });
     }
-    return [...dedup.values()].slice(0,3);
+    return proposals.sort((a,b)=>b.score-a.score).slice(0,3);
   }
 
   function refresh(){
