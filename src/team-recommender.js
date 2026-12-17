@@ -32,21 +32,24 @@ function catalogue(d,name){
  return (d.powers||[]).filter(p=>p.power_name&&choices.some(n=>n.toLowerCase()===String(p.daemon_name).toLowerCase()));
 }
 function tags(p){return window.RHPowerAnalysis?.tags?.(p)||new Set();}
-function scorePower(p,doc,profile,primary,secondary){
- let score=Number(profile?.weights?.[p.category]||0)*1.5+Number(primary.cats[p.category]||0)+Number(secondary?.cats?.[p.category]||0)*.45;
+function scorePower(p,doc,profile,primary,secondary,additional){
+ let score=Number(profile?.weights?.[p.category]||0)*1.5+
+   Number(primary.cats[p.category]||0)+Number(secondary?.cats?.[p.category]||0)*.45+
+   Number(additional?.cats?.[p.category]||0)*.30;
  score+=(window.RHPowerAnalysis?.traitScore?.(p,doc)||0)*.6;
  const t=tags(p);
  for(const [tag,value] of Object.entries(primary.traits))if(t.has(tag))score+=value*1.5;
  for(const [tag,value] of Object.entries(secondary?.traits||{}))if(t.has(tag))score+=value*.65;
+ for(const [tag,value] of Object.entries(additional?.traits||{}))if(t.has(tag))score+=value*.4;
  return score;
 }
-function estimate(pool,doc,profile,primary,secondary){
+function estimate(pool,doc,profile,primary,secondary,additional){
  const active=[],usedLevels=new Set();
  for(let slot=0;slot<4;slot++){
    let selected=null,best=-Infinity;
    for(const p of pool){
      if(usedLevels.has(Number(p.level)))continue;
-     let grade=scorePower(p,doc,profile,primary,secondary);
+     let grade=scorePower(p,doc,profile,primary,secondary,additional);
      if(window.RHPowerAnalysis){
        const combos=active.flatMap(q=>window.RHPowerAnalysis.combinations(p,q,{sameDaemon:true}));
        if(combos.length)grade+=Math.min(9,Math.max(...combos.map(c=>c.weight)));
@@ -62,18 +65,18 @@ function estimate(pool,doc,profile,primary,secondary){
  const allTags=new Set(active.flatMap(p=>[...tags(p)]));
  const coverage=Object.entries(primary.traits).reduce((n,[tag,weight])=>n+(allTags.has(tag)?weight:0),0);
  const secondaryCoverage=Object.entries(secondary?.traits||{}).reduce((n,[tag,weight])=>n+(allTags.has(tag)?weight:0),0);
- const fit=active.reduce((n,p)=>n+scorePower(p,doc,profile,primary,secondary),0)/Math.max(1,active.length)+
-    coverage*1.7+secondaryCoverage*.6+(support.supported?8:-24);
+ const additionalCoverage=Object.entries(additional?.traits||{}).reduce((n,[tag,weight])=>n+(allTags.has(tag)?weight:0),0);
+ const fit=active.reduce((n,p)=>n+scorePower(p,doc,profile,primary,secondary,additional),0)/Math.max(1,active.length)+
+    coverage*1.7+secondaryCoverage*.6+additionalCoverage*.38+(support.supported?8:-24);
  return {active,vec,fit,support};
 }
-function availableDocs(ps,primary,secondary,fixed){
- if(fixed)return [fixed];
+function availableDocs(ps,primary,secondary,additional){
  const names=new Set(ps.map(p=>p.name));
- return [...new Set([...primary.docs,...(secondary?.docs||[]),"Hybrid / Adaptive","Healing & Buffs","Strong Defense"])]
- .filter(n=>names.has(n)).slice(0,8);
+ return [...new Set([...primary.docs,...(secondary?.docs||[]),...(additional?.docs||[]),"Hybrid / Adaptive","Healing & Buffs","Strong Defense"])]
+ .filter(n=>names.has(n)).slice(0,12);
 }
-function options(d,doc,primary,secondary){
- const ps=profiles(d),docs=availableDocs(ps,primary,secondary,doc);
+function options(d,primary,secondary,additional){
+ const ps=profiles(d),docs=availableDocs(ps,primary,secondary,additional);
  const options=[];
  for(const name of TYPES){
    const pool=catalogue(d,name);
@@ -81,8 +84,8 @@ function options(d,doc,primary,secondary){
    for(const doctrine of docs){
      const profile=ps.find(p=>p.name===doctrine);
      if(!profile)continue;
-     const v=estimate(pool,doctrine,profile,primary,secondary);
-     options.push({name,actual:pool[0].daemon_name,doctrine,requested:!!doc,
+     const v=estimate(pool,doctrine,profile,primary,secondary,additional);
+     options.push({name,actual:pool[0].daemon_name,doctrine,requested:false,
        pool,active:v.active,vec:v.vec,fit:v.fit,support:v.support});
    }
  }
@@ -111,7 +114,7 @@ function pairFit(a,b,cache){
  const result=Math.min(16,combo)+4*(1-shared);
  cache.set(key,result);return result;
 }
-function rank(members,primary,secondary,cache){
+function rank(members,primary,secondary,additional,cache){
  const [a,b,c]=members;
  let n=members.reduce((x,m)=>x+m.fit,0)+pairFit(a,b,cache)+pairFit(a,c,cache)+pairFit(b,c,cache);
  const present=new Set(members.flatMap(m=>Object.keys(m.vec).filter(cat=>m.vec[cat]>0)));
@@ -119,31 +122,36 @@ function rank(members,primary,secondary,cache){
  if(primary.id==="balanced")n+=present.size*1.1;
  if(new Set(members.map(x=>x.doctrine)).size===3)n+=3;
  if(secondary)for(const cat of CATS)n+=Math.max(...members.map(m=>m.vec[cat]))*Number(secondary.cats[cat]||0)*.3;
+ if(additional)for(const cat of CATS)n+=Math.max(...members.map(m=>m.vec[cat]))*Number(additional.cats[cat]||0)*.2;
  return n;
 }
 function suggest(request,provided){
- const d=provided||data(),ps=profiles(d),main=purpose(request.purpose),secondary=purpose(request.secondary);
- if(!main)throw Error("Choose a team purpose.");
- if(request.secondary===request.purpose)throw Error("Choose a different secondary purpose or leave it blank.");
- for(const doctrine of request.doctrines)if(doctrine&&!ps.some(p=>p.name===doctrine))throw Error("Selected doctrine is unavailable.");
- const candidateSlots=request.doctrines.map(doc=>options(d,doc,main,secondary));
- if(candidateSlots.some(x=>x.length===0))throw Error("Insufficient documented daemon data for these doctrines.");
+ const d=provided||data(),main=purpose(request.purpose),
+   secondary=purpose(request.secondary),additional=purpose(request.additional);
+ if(!main)throw Error("Choose a primary team purpose.");
+ const chosen=[request.purpose,request.secondary,request.additional].filter(Boolean);
+ if(chosen.some(id=>!purpose(id)))throw Error("A selected purpose is unavailable.");
+ if(new Set(chosen).size!==chosen.length)
+   throw Error("Choose different purposes, or leave an optional purpose blank.");
+ // The system now chooses all three doctrines; there are no doctrine inputs.
+ const candidates=options(d,main,secondary,additional);
+ if(candidates.length<3)throw Error("Insufficient documented daemon data for this mission.");
  let best=null,high=-Infinity;
  const cache=new Map();
- for(const a of candidateSlots[0])for(const b of candidateSlots[1]){
+ for(const a of candidates)for(const b of candidates){
    if(a.name===b.name)continue;
-   for(const c of candidateSlots[2]){
+   for(const c of candidates){
      if(c.name===a.name||c.name===b.name)continue;
-     const score=rank([a,b,c],main,secondary,cache);
+     const score=rank([a,b,c],main,secondary,additional,cache);
      if(score>high){high=score;best=[a,b,c];}
    }
  }
- if(!best)throw Error("A three-daemon team with distinct daemon types could not be assembled.");
- return {members:best,purpose:main,secondary,score:high};
+ if(!best)throw Error("A team of three distinct documented daemons could not be assembled.");
+ return {members:best,purpose:main,secondary,additional,score:high};
 }
 function getSelections(){
  return {purpose:$("teamPrimaryPurpose").value,secondary:$("teamSecondaryPurpose").value,
-  doctrines:[$("teamDoctrine1").value,$("teamDoctrine2").value,$("teamDoctrine3").value]};
+  additional:$("teamAdditionalPurpose").value};
 }
 function comboSuggestions(members){
  if(!window.RHPowerAnalysis)return [];
@@ -180,10 +188,11 @@ function render(recommendation){
  output.innerHTML='<div class="team-suggestion-heading"><div><span class="eyebrow">MISSION PROFILE // LINEUP IDENTIFIED</span>'+
   '<h4>RECOMMENDED THREE-DAEMON TEAM</h4><p>'+esc(recommendation.purpose.label)+
   (recommendation.secondary?' + '+esc(recommendation.secondary.label):'')+
+  (recommendation.additional?' + '+esc(recommendation.additional.label):'')+
   ' · final four active powers per daemon</p></div><span class="chip">3 DAEMONS</span></div>'+
   '<div class="team-suggestion-cards">'+cards+'</div>'+
   '<div class="team-suggestion-why"><h4>TEAM COMPATIBILITY</h4><p>'+
-  (caveat?"Some requested doctrines have incomplete mechanical support in the available move lists. Such builds are marked provisional.":
+  (caveat?"Some suggested doctrines have incomplete mechanical support in the available move lists. Those builds are marked provisional.":
   "All three suggested doctrines have documented support in their daemon move catalogs.")+'</p>'+combos+
   '<p class="muted">This is a heuristic lineup, not a guaranteed win rate. Specific combos depend on combat timing, status duration and swapping mechanics.</p></div>'+
   '<div class="team-apply-line"><button type="button" class="primary" id="teamApplyBtn">APPLY TO TEAM ANALYSIS</button>'+
@@ -227,14 +236,12 @@ function applyTeam(){
 }
 function refresh(){
  if(!$("teamPrimaryPurpose"))return;
- const ids=["teamPrimaryPurpose","teamSecondaryPurpose","teamDoctrine1","teamDoctrine2","teamDoctrine3"];
+ const ids=["teamPrimaryPurpose","teamSecondaryPurpose","teamAdditionalPurpose"];
  const before=Object.fromEntries(ids.map(id=>[id,$(id).value]));
  const list=PURPOSES.map(g=>'<option value="'+g.id+'">'+esc(g.label)+'</option>').join("");
  $("teamPrimaryPurpose").innerHTML='<option value="">Choose your mission…</option>'+list;
  $("teamSecondaryPurpose").innerHTML='<option value="">None — primary purpose only</option>'+list;
- const options=profiles(data()).map(p=>'<option value="'+esc(p.name)+'">'+esc(p.name)+'</option>').join("");
- $("teamDoctrine1").innerHTML='<option value="">Let the Net choose…</option>'+options;
- for(const id of ["teamDoctrine2","teamDoctrine3"])$(id).innerHTML='<option value="">Let the Net choose…</option>'+options;
+ $("teamAdditionalPurpose").innerHTML='<option value="">None — no additional purpose</option>'+list;
  for(const id of ids)if(before[id]&&[...$(id).options].some(o=>o.value===before[id]))$(id).value=before[id];
 }
 function init(){
