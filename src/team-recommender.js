@@ -123,7 +123,7 @@ function rank(members,primary,secondary,cache){
 }
 function suggest(request,provided){
  const d=provided||data(),ps=profiles(d),main=purpose(request.purpose),secondary=purpose(request.secondary);
- if(!main||!request.doctrines?.[0])throw Error("Choose a team purpose and a primary doctrine.");
+ if(!main)throw Error("Choose a team purpose.");
  if(request.secondary===request.purpose)throw Error("Choose a different secondary purpose or leave it blank.");
  for(const doctrine of request.doctrines)if(doctrine&&!ps.some(p=>p.name===doctrine))throw Error("Selected doctrine is unavailable.");
  const candidateSlots=request.doctrines.map(doc=>options(d,doc,main,secondary));
@@ -233,7 +233,7 @@ function refresh(){
  $("teamPrimaryPurpose").innerHTML='<option value="">Choose your mission…</option>'+list;
  $("teamSecondaryPurpose").innerHTML='<option value="">None — primary purpose only</option>'+list;
  const options=profiles(data()).map(p=>'<option value="'+esc(p.name)+'">'+esc(p.name)+'</option>').join("");
- $("teamDoctrine1").innerHTML='<option value="">Choose primary doctrine…</option>'+options;
+ $("teamDoctrine1").innerHTML='<option value="">Let the Net choose…</option>'+options;
  for(const id of ["teamDoctrine2","teamDoctrine3"])$(id).innerHTML='<option value="">Let the Net choose…</option>'+options;
  for(const id of ids)if(before[id]&&[...$(id).options].some(o=>o.value===before[id]))$(id).value=before[id];
 }
