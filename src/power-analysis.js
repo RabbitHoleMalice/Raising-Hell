@@ -14,6 +14,8 @@ const RULES=[
   detail:"Increase own Clock before a move stated to hit harder when faster than the target."},
  {id:"clock-debuff",a:"clockDebuff",b:"fasterScaling",name:"Slow Target → Outpace",weight:8,
   detail:"Lower the opponent's Clock before a move that explicitly favors being faster than the target."},
+ {id:"buff-momentum",sameDaemonOnly:true,a:"selfBuff",b:"buffScaling",name:"Stack Buffs → Momentum",weight:9,
+  detail:"Build active self-buffs before an attack explicitly described as scaling with the number of buffs on the daemon. Check buff durations before using the attack."},
  {id:"force-buff",sameDaemonOnly:true,a:"forceBuff",b:"directDamage",name:"Force Setup → Strike",weight:5,
   detail:"Buff own Force before a documented damaging hit. Exact numeric scaling is not specified."},
  {id:"buff-relay",a:"selfBuff",b:"buffRelay",name:"Prebuff → Team Handoff",weight:10,
@@ -71,7 +73,8 @@ const DOCTRINE_TRAITS={
  "Blackwall Breach":{wallDamage:9,jackoutLock:4,firewallAsForce:4,firewallBuff:3},
  "Relay / Handoff":{buffRelay:12,selfBuff:6,forceBuff:4,clockBuff:4,firewallBuff:4,recovery:2},
  "Execution / Finisher":{finisher:8,percentFinisher:7,firewallDebuff:4,guardPierce:3,conditionPayoff:4,highDamage:3},
- "Counterstrike":{reflect:8,retaliation:7,reactiveGuard:6,guard:5,invulnerable:4,recovery:3}
+ "Counterstrike":{reflect:8,retaliation:7,reactiveGuard:6,guard:5,invulnerable:4,recovery:3},
+ "Momentum / Buff Stack":{selfBuff:6,firewallBuff:4,clockBuff:4,forceBuff:4,buffScaling:10,highDamage:2}
 };
 const TAG_CACHE=new WeakMap();
 function tags(power){
@@ -92,6 +95,7 @@ function tags(power){
  add("clockBuff",/(?:own|its|self).{0,20}clock\s*\+\s*\d|own\s*clock\s*\+\s*\d/.test(s));
  add("forceBuff",/(?:own|its|self).{0,20}force\s*\+\s*\d|own\s*force\s*\+\s*\d/.test(s));
  add("selfBuff",t.has("firewallBuff")||t.has("clockBuff")||t.has("forceBuff"));
+ add("buffScaling",/harder for every buff|harder.*buffs? (?:it |the daemon )?carries/.test(s));
  add("firewallAsForce",/uses?\s+(?:(?:its|their|own)\s+)?firewall\s+as\s+force/.test(s));
  add("fasterScaling",/harder.*faster/.test(s));
  add("slowerScaling",/harder.*slower/.test(s));
@@ -181,6 +185,7 @@ const PATH_PREREQS={
  "Relay / Handoff":{all:[["buffRelay"]],reason:"Requires an actual buff-transfer move. A normal self-buff cannot be assumed to transfer to allies."},
  "Execution / Finisher":{all:[["finisher","percentFinisher","highDamage"]],reason:"Requires a high-damage, health-dependent or finishing move."},
  "Counterstrike":{all:[["reflect","retaliation","reactiveGuard"]],reason:"Requires a move with reflected damage or a documented response to being hit."},
+ "Momentum / Buff Stack":{all:[["selfBuff"],["buffScaling"]],reason:"Requires both an explicit self-buff and a move that scales with how many buffs are active."},
  "Stealth":{all:[["vanish","returnDeck"]],reason:"Requires a vanishing or deck-return effect; a fast move alone does not grant invisibility."}
 };
 function pathSupport(powers,doctrine){
