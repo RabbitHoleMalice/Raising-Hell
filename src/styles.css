@@ -633,3 +633,16 @@ body[data-page="synergy"]{
   .rh-equipped-grid{grid-template-columns:1fr}
   .rh-manual-controls{grid-template-columns:1fr}
 }
+
+
+/* Complete-power synergy research cards: small text-first cues inside panels. */
+.synergy-power-links{background:
+  linear-gradient(150deg,rgba(8,34,25,.91),rgba(3,16,11,.84)),
+  url("../assets/pacifica-net-traces.svg") center/740px auto repeat}
+.synergy-power-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.synergy-power-link{padding:11px;border:1px solid rgba(120,204,164,.27);background:rgba(3,16,11,.76)}
+.synergy-power-link strong{display:block;color:#b5ffd0;font-size:12px;letter-spacing:.05em}
+.synergy-power-pair{font-size:11px;color:#8ee7d3;margin:7px 0;line-height:1.6;overflow-wrap:anywhere}
+.synergy-power-link p{font-size:11px;color:#c0dacb;line-height:1.6;margin:5px 0 0}
+.synergy-combo-warning{margin-top:10px;border-top:1px solid rgba(124,211,176,.16);padding-top:9px;font-size:10px}
+@media(max-width:650px){.synergy-power-list{grid-template-columns:1fr}}
