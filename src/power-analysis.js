@@ -71,7 +71,7 @@ const DOCTRINE_TRAITS={
  "Blackwall Breach":{wallDamage:9,jackoutLock:4,firewallAsForce:4,firewallBuff:3},
  "Relay / Handoff":{buffRelay:12,selfBuff:6,forceBuff:4,clockBuff:4,firewallBuff:4,recovery:2},
  "Execution / Finisher":{finisher:8,percentFinisher:7,firewallDebuff:4,guardPierce:3,conditionPayoff:4,highDamage:3},
- "Counterstrike":{reflect:8,retaliation:7,guard:5,invulnerable:4,recovery:3}
+ "Counterstrike":{reflect:8,retaliation:7,reactiveGuard:6,guard:5,invulnerable:4,recovery:3}
 };
 const TAG_CACHE=new WeakMap();
 function tags(power){
@@ -105,6 +105,7 @@ function tags(power){
  add("guard",/blocks?\s+\d+%|cannot drop below 1 integrity/.test(s)||power?.category==="Guard");
  add("invulnerable",/cannot drop below 1 integrity/.test(s));
  add("reflect",/throws?\s+\d+%.*back/.test(s));
+ add("reactiveGuard",/burns?\s+whoever\s+hits|corrodes?\s+whoever\s+hits|shocks?\s+whoever\s+hits|attacker.?s?\s+clock\s*-\s*\d/.test(s));
  add("retaliation",/double if (?:it was hit first|first hit)|double if it was hit first/.test(s));
  add("recovery",/restores?\s+\d+%.*integrity|heals?\s+itself from the damage|restore\s+\d+%\s+integrity/.test(s));
  add("lifeSteal",/heals?\s+itself from the damage/.test(s));
@@ -169,5 +170,48 @@ function catalogueCombos(powers,doctrine,limit=5){
    seen.add(k);return true;
  }).slice(0,limit);
 }
-window.RHPowerAnalysis={tags,traitScore,combinations,lineupCombos,catalogueCombos,RULES,DOCTRINE_TRAITS};
+
+const PATH_PREREQS={
+ "Condition Warfare":{all:[["conditionApply"],["conditionPayoff","debuffPayoff"]],reason:"Requires an actual condition application and a documented condition/debuff payoff. Without both, this path is mostly speculative."},
+ "Tempo / Initiative":{all:[["clockBuff","clockDebuff"],["fasterScaling","firstAction"]],reason:"Best supported when Clock manipulation and speed-sensitive/first-action moves both exist."},
+ "Firewall Assault":{all:[["firewallAsForce"]],reason:"Requires a documented move that explicitly uses Firewall as Force; ordinary Firewall buffs alone do not establish this path."},
+ "Attrition / Leech":{all:[["lifeSteal","recovery"]],reason:"Requires life-steal or direct integrity recovery; passive durability alone is not leeching."},
+ "Lockdown / Containment":{all:[["swapLock","jackoutLock","moveLock","throwDeck"]],reason:"Requires at least one documented enemy escape/action denial effect."},
+ "Blackwall Breach":{all:[["wallDamage"]],reason:"Requires an explicit Blackwall-damaging move."},
+ "Relay / Handoff":{all:[["buffRelay"]],reason:"Requires an actual buff-transfer move. A normal self-buff cannot be assumed to transfer to allies."},
+ "Execution / Finisher":{all:[["finisher","percentFinisher","highDamage"]],reason:"Requires a high-damage, health-dependent or finishing move."},
+ "Counterstrike":{all:[["reflect","retaliation","reactiveGuard"]],reason:"Requires a move with reflected damage or a documented response to being hit."},
+ "Stealth":{all:[["vanish","returnDeck"]],reason:"Requires a vanishing or deck-return effect; a fast move alone does not grant invisibility."}
+};
+function pathSupport(powers,doctrine){
+ const config=PATH_PREREQS[doctrine],full=new Set();
+ for(const p of powers)for(const t of tags(p))full.add(t);
+ if(!config)return {supported:powers.length>0,reason:"Uses the documented move categories and current stat priorities.",missing:[]};
+ const missing=config.all.filter(group=>!group.some(t=>full.has(t)));
+ return {supported:missing.length===0,reason:config.reason,missing:missing.map(g=>g.join(" or "))};
+}
+function routePossibilities(powers,profiles,limit=7){
+ const ideas=[];
+ for(const profile of profiles||[]){
+  const support=pathSupport(powers,profile.name);
+  if(!support.supported)continue;
+  const ranked=powers.map(p=>({
+    power:p,
+    rating:traitScore(p,profile.name)*.7+Number(profile.weights?.[p.category]||0)*1.4
+  })).sort((a,b)=>b.rating-a.rating);
+  const selected=[],used=new Set();
+  for(const entry of ranked){
+    if(used.has(Number(entry.power.level)))continue;
+    selected.push(entry.power);used.add(Number(entry.power.level));
+    if(selected.length>=4)break;
+  }
+  const combos=lineupCombos(selected,{sameDaemon:true});
+  const synergyBoost=combos.slice(0,3).reduce((v,c)=>v+c.weight,0)*.28;
+  const rating=selected.reduce((v,p)=>v+traitScore(p,profile.name)+Number(profile.weights?.[p.category]||0),0)+synergyBoost;
+  ideas.push({name:profile.name,rating,supported:true,sample:selected,comboCount:combos.length});
+ }
+ return ideas.sort((a,b)=>b.rating-a.rating).slice(0,limit);
+}
+window.RHPowerAnalysis={tags,traitScore,combinations,lineupCombos,catalogueCombos,pathSupport,routePossibilities,RULES,DOCTRINE_TRAITS};
+
 })();
