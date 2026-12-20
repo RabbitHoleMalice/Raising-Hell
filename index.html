@@ -47,7 +47,7 @@
       <button class="nav-btn active" data-page="library">LIBRARY</button>
       <button class="nav-btn" data-page="entry">ENTRY</button>
       <button class="nav-btn" data-page="data">DATA</button>
-      <button class="nav-btn" data-page="vault">THE VAULT</button>
+      <button class="nav-btn" data-page="countermeasures">COUNTERMEASURES</button>
       <button class="nav-btn" data-page="synergy">SYNERGY</button>
     </nav>
   </header>
@@ -145,85 +145,83 @@
       </dialog>
     </section>
 
-    <section id="page-vault" class="page ritual-page" data-ritual="VAULT // SEALED">
-      <div class="hero-panel vault-hero">
+    <section id="page-countermeasures" class="page ritual-page" data-ritual="COUNTERMEASURES // SHADOW INTELLIGENCE" data-source="jⒶ883rw0c%7C&lt;">
+      <div class="hero-panel cm-hero">
         <div>
-          <span class="eyebrow">SECURE INVENTORY</span>
-          <h2>The Vault</h2>
-          <p>Track daemon stock and net items, their ages, how many are available, and who logged each entry.</p>
+          <span class="eyebrow">PACIFICA // MISTIK THREAT INTELLIGENCE</span>
+          <h2>Countermeasures</h2>
+          <p>What did you see on the Net? Reconstruct the enemy's likely four-power loadout from partial observations, then design a counter-daemon that can survive the encounter.</p>
         </div>
       </div>
 
-      <div class="vault-layout">
-        <section class="panel vault-records">
-          <div class="panel-head">
-            <div>
-              <h3>VAULT RECORDS</h3>
-              <span id="vaultSummary" class="muted">Sign in to access inventory.</span>
-            </div>
-            <span id="vaultCount" class="chip">LOCKED</span>
-          </div>
-          <div class="vault-toolbar">
-            <label>List By
-              <select id="vaultGroupBy">
-                <option value="daemon">Daemon</option>
-                <option value="item">Net Item</option>
-              </select>
+      <section class="panel cm-observation">
+        <div class="panel-head"><h3>ENEMY DAEMON OBSERVATION</h3><span class="chip">ALL INTELLIGENCE OPTIONAL</span></div>
+        <p class="muted">Describe what you witnessed. Unknown details can be left blank. Nothing is submitted or saved to the database.</p>
+        <form id="cmEnemyForm" novalidate>
+          <div class="cm-observation-top">
+            <label>Type of enemy daemon (if known)
+              <select id="cmEnemyType"><option value="">Unknown / unidentified</option></select>
             </label>
-            <label>Filter
-              <input id="vaultSearch" type="search" placeholder="Search name, daemon, item or submitter…" />
+            <label>Focus of daemon's abilities
+              <textarea id="cmEnemyFocus" rows="2" placeholder="e.g. rapid shock attacks, guarding, invisible movement, Firewall disruption…"></textarea>
+            </label>
+            <label>Observed damage from attacks
+              <textarea id="cmEnemyDamage" rows="2" placeholder="e.g. 80 power, two hits around 50, 20% Integrity, or not known"></textarea>
             </label>
           </div>
-          <div id="vaultLocked" class="vault-locked muted">Sign in on the right to view The Vault.</div>
-          <div id="vaultTableWrap" class="table-wrap vault-table-wrap hidden">
-            <table id="vaultTable">
-              <thead><tr><th>Name</th><th>Age</th><th>Available</th><th>Entered By</th><th>Entered</th></tr></thead>
-              <tbody></tbody>
-            </table>
+          <div class="cm-observed-grid">
+            <label><span>Observed power 1</span><textarea id="cmEnemyPower1" rows="3" placeholder="Name, animation, damage, status or anything the move did"></textarea></label>
+            <label><span>Observed power 2</span><textarea id="cmEnemyPower2" rows="3" placeholder="Describe any effect you recognized"></textarea></label>
+            <label><span>Observed power 3</span><textarea id="cmEnemyPower3" rows="3" placeholder="Partial information is useful"></textarea></label>
+            <label><span>Observed power 4</span><textarea id="cmEnemyPower4" rows="3" placeholder="Leave blank if not witnessed"></textarea></label>
           </div>
-        </section>
+          <div class="cm-actions">
+            <button type="submit" class="primary" id="cmAnalyzeBtn">DECODE ENEMY &amp; FIND COUNTERS</button>
+            <button type="reset" class="nav-btn" id="cmResetBtn">CLEAR OBSERVATIONS</button>
+            <span id="cmStatus" class="muted" role="status" aria-live="polite">Awaiting field intelligence.</span>
+          </div>
+        </form>
+      </section>
 
-        <aside class="panel vault-entry-panel">
-          <div class="panel-head"><h3>VAULT ENTRY</h3><span class="chip">WRITE</span></div>
-          <div class="vault-auth">
-            <strong id="vaultAuthState">LOGIN REQUIRED</strong>
-            <div id="vaultAuthDetail" class="muted">Use the same Nanchon login.</div>
-            <input id="vaultUsername" autocomplete="username" placeholder="Nanchon username" />
-            <input id="vaultPassword" type="password" autocomplete="current-password" placeholder="password" />
-            <div class="vault-auth-actions">
-              <button id="vaultAuthBtn" type="button" class="primary">SIGN IN</button>
-              <button id="vaultSignOutBtn" type="button" class="nav-btn hidden">SIGN OUT</button>
-            </div>
-          </div>
+      <section class="panel cm-enemy-result" aria-labelledby="cmEnemyTitle">
+        <div class="panel-head"><h3 id="cmEnemyTitle">ESTIMATED ENEMY BUILD</h3><span class="chip">INFERENCE // NOT IDENTIFICATION</span></div>
+        <div id="cmEnemyOutput" aria-live="polite" class="cm-awaiting">Enter any observation above and choose Decode Enemy to reconstruct the likely build.</div>
+      </section>
 
-          <form id="vaultForm">
-            <label>Name<input id="vaultName" type="text" required /></label>
-            <label>Daemon
-              <select id="vaultDaemon" required>
-                <option>Pyre</option>
-                <option>Frost</option>
-                <option>Jolt</option>
-                <option>Bastion</option>
-                <option>Ghost</option>
-                <option>Swarm</option>
-                <option>Leo</option>
-                <option>Rot</option>
-                <option>Blackwall</option>
-                <option selected>None</option>
-              </select>
+      <section class="panel cm-counter-result" aria-labelledby="cmCounterTitle">
+        <div class="panel-head"><h3 id="cmCounterTitle">COUNTERMEASURE BUILDS</h3><span class="chip">UP TO 3 COUNTERS</span></div>
+        <div id="cmCounterOutput" aria-live="polite" class="cm-awaiting">Counter builds will appear once the enemy profile has been estimated.</div>
+      </section>
+
+      <section class="panel cm-custom" aria-labelledby="cmCustomTitle">
+        <div class="panel-head"><h3 id="cmCustomTitle">EVALUATE YOUR OWN BUILD</h3><span class="chip">CUSTOM LOADOUT</span></div>
+        <p class="muted">Choose your daemon and up to four known powers, or select a doctrine to test a recommended four-slot loadout. Only documented powers can be scored. Unrecognized custom tactics can be described in the notes.</p>
+        <form id="cmCustomForm" novalidate>
+          <div class="cm-custom-top">
+            <label>Your daemon type
+              <select id="cmCustomDaemon"><option value="">Choose daemon…</option></select>
             </label>
-            <label>Age
-              <select id="vaultAge">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-              </select>
+            <label>Intended doctrine (optional)
+              <select id="cmCustomDoctrine"><option value="">None / manually selected powers</option></select>
             </label>
-            <label>Net Item<input id="vaultNetItem" type="text" placeholder="Shards, programs, etc." /></label>
-            <label>Item Number<input id="vaultItemNumber" type="number" min="0" step="1" value="1" required /></label>
-            <button type="submit" class="primary vault-submit">ADD TO VAULT</button>
-            <div id="vaultStatus" class="muted"></div>
-          </form>
-        </aside>
-      </div>
+          </div>
+          <div class="cm-custom-powers">
+            <label>Power slot 1 <select id="cmCustomPower1"><option value="">No power selected</option></select></label>
+            <label>Power slot 2 <select id="cmCustomPower2"><option value="">No power selected</option></select></label>
+            <label>Power slot 3 <select id="cmCustomPower3"><option value="">No power selected</option></select></label>
+            <label>Power slot 4 <select id="cmCustomPower4"><option value="">No power selected</option></select></label>
+          </div>
+          <label>Additional strategy / custom ability notes (optional)
+            <textarea id="cmCustomNotes" rows="2" placeholder="Describe any unlisted technique or how you intend to fight. Notes are not treated as proven mechanics."></textarea>
+          </label>
+          <div class="cm-actions">
+            <button type="submit" id="cmCustomAnalyzeBtn" class="primary" disabled>EVALUATE CUSTOM COUNTERMEASURE</button>
+            <span class="muted" id="cmCustomStatus" role="status">Analyze an enemy first, then choose a custom daemon.</span>
+          </div>
+        </form>
+        <div id="cmCustomOutput" aria-live="polite"></div>
+      </section>
+      <div class="cm-bottom-note">COUNTERMEASURE INTELLIGENCE // HEURISTIC ANALYSIS ONLY // SOURCE &amp; CREATOR: jⒶ883rw0c%7C&lt;</div>
     </section>
 
     <section id="page-synergy" class="page ritual-page" data-ritual="SYNERGY // TEAM CONFIGURATION" data-source="jⒶ883rw0c%7C&lt;">
@@ -311,5 +309,6 @@
   <script src="src/data-admin.js"></script>
   <script src="src/synergy.js"></script>
   <script src="src/team-recommender.js"></script>
+  <script src="src/countermeasures.js"></script>
 </body>
 </html>
