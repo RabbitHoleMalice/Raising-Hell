@@ -722,3 +722,139 @@ body[data-page="synergy"]{
 @media(max-width:620px){
   .team-request-grid.team-purpose-row{grid-template-columns:1fr}
 }
+
+
+/* COUNTERMEASURES // vèvè-marked defensive netscape console
+   Art remains behind functional content; no data/storage changes.
+   SOURCE / CREATOR: jⒶ883rw0c%7C< */
+body[data-page="countermeasures"]{
+  --pacifica-panel-motif:url("../assets/pacifica-guardian-crossroads.svg");
+  --pacifica-left-mark:url("../assets/pacifica-crossroads-knowledge.svg");
+  --pacifica-right-mark:url("../assets/pacifica-protected-heart.svg");
+  --pacifica-left-title:"SHADOW INTELLIGENCE // 12";
+  --pacifica-right-title:"COUNTERMEASURE SIGILS // 05";
+}
+.cm-hero{border-color:rgba(103,219,171,.5)!important}
+.cm-observation,.cm-enemy-result,.cm-counter-result,.cm-custom{isolation:isolate}
+.cm-observation .panel-head,.cm-enemy-result .panel-head,.cm-counter-result .panel-head,.cm-custom .panel-head{
+  border-bottom:1px solid rgba(137,232,185,.22);padding-bottom:10px;margin-bottom:13px
+}
+.cm-observation>p,.cm-custom>p{line-height:1.6;font-size:11px}
+.cm-observation-top,.cm-observed-grid,.cm-custom-top,.cm-custom-powers{
+ display:grid;gap:11px
+}
+.cm-observation-top{grid-template-columns:1fr 1.35fr 1.35fr;margin:10px 0 13px}
+.cm-observed-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 7px}
+.cm-custom-top{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 12px}
+.cm-custom-powers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:13px}
+.cm-observation label,.cm-custom label{min-width:0;color:#b9eacc;font-size:11px;letter-spacing:.035em}
+.cm-observation input,.cm-observation textarea,.cm-observation select,
+.cm-custom textarea,.cm-custom select{
+ background:rgba(0,13,11,.91);border:1px solid rgba(108,203,163,.36);
+ color:#e1f8e8;font-size:12px;width:100%;min-width:0;margin-top:6px;
+ border-radius:3px;padding:9px;line-height:1.55
+}
+.cm-observation textarea,.cm-custom textarea{min-height:69px;resize:vertical}
+.cm-observation select:focus,.cm-observation textarea:focus,.cm-custom select:focus,
+.cm-custom textarea:focus{outline:1px solid rgba(158,253,193,.8);outline-offset:1px}
+.cm-observed-grid label{
+ padding:10px 10px 8px;border:1px solid rgba(126,203,167,.2);
+ background:
+  linear-gradient(130deg,rgba(4,27,19,.91),rgba(4,15,12,.91)),
+  url("../assets/pacifica-net-traces.svg") center/460px 300px repeat;
+}
+.cm-observed-grid label span{display:flex;align-items:center;gap:7px;color:#a5ffd0;
+ letter-spacing:.09em;font-size:11px}
+.cm-observed-grid label span:before{content:"";display:block;width:15px;height:19px;opacity:.65;
+ background:url("../assets/pacifica-open-gateway.svg") center/contain no-repeat}
+.cm-observed-grid label:nth-child(2) span:before{background-image:url("../assets/pacifica-divine-circuit.svg")}
+.cm-observed-grid label:nth-child(3) span:before{background-image:url("../assets/pacifica-anchor-agwe.svg")}
+.cm-observed-grid label:nth-child(4) span:before{background-image:url("../assets/pacifica-guardian-crossroads.svg")}
+.cm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 2px}
+.cm-actions .primary,.cm-actions .nav-btn{font-size:11px;letter-spacing:.055em}
+.cm-actions .muted{flex:1;font-size:11px;line-height:1.5;min-width:220px}
+.cm-actions button:disabled{opacity:.43;cursor:not-allowed}
+.cm-awaiting{border:1px dashed rgba(105,218,178,.29);background:rgba(2,16,11,.75);
+ color:#98cdb2;font-size:12px;padding:23px 14px;text-align:center;line-height:1.7}
+.cm-estimate-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+ margin:6px 0 12px}
+.cm-estimate-header h4{font-size:21px;line-height:1.2;color:#b9ffce;
+ margin:3px 0!important;letter-spacing:.03em}
+.cm-estimate-header h4:before{display:none}
+.cm-estimate-header p{font-size:11px;color:#aad5c0;margin:4px 0;line-height:1.55}
+.cm-confidence{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.cm-confidence strong{font-size:14px;color:#bcffd4}
+.cm-confidence small{font-size:10px;color:#8cc9ac}
+.cm-confidence span{font-size:11px;color:#9fe4d1}
+.cm-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.cm-summary-grid>div{padding:10px;border:1px solid rgba(114,201,154,.2);
+ background:rgba(4,22,14,.81)}
+.cm-summary-grid small{display:block;color:#78c1b7;font-size:9px;letter-spacing:.11em;margin-bottom:6px}
+.cm-summary-grid strong{font-size:12px;color:#cfffe0;overflow-wrap:anywhere}
+.cm-power-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+.cm-power-slot{min-width:0;display:flex;align-items:flex-start;gap:10px;padding:11px;
+ border:1px solid rgba(122,210,171,.3);
+ background:linear-gradient(135deg,rgba(6,36,25,.9),rgba(2,13,10,.86))}
+.cm-slot-index{display:grid;place-items:center;flex:none;width:24px;height:26px;
+ border:1px solid rgba(128,231,167,.44);color:#bcffd6;font-size:11px}
+.cm-power-slot>div{min-width:0}
+.cm-power-slot strong{color:#c5ffd2;font-size:13px;overflow-wrap:anywhere}
+.cm-power-slot small{display:block;color:#8fdac8;font-size:10px;line-height:1.6}
+.cm-power-slot p{font-size:11px;line-height:1.6;color:#b9d9c7;margin:7px 0}
+.cm-power-slot .cm-source{color:#a6f0b6}
+.cm-power-slot.cm-unknown{border-style:dashed;opacity:.65}
+.cm-caution{font-size:11px;color:#e7cea4;line-height:1.6;padding:10px;
+ border:1px solid rgba(224,169,84,.4);background:rgba(53,33,12,.37);margin:10px 0}
+.cm-model-note{font-size:11px;color:#a1c9b4;line-height:1.65;margin:11px 0}
+.cm-model-note b{color:#d4f5de}
+.cm-counter-list{display:grid;grid-template-columns:1fr;gap:12px}
+.cm-counter-card{padding:13px;border:1px solid rgba(128,217,170,.38);
+ background:linear-gradient(140deg,rgba(6,32,23,.92),rgba(2,15,12,.93)),
+ url("../assets/pacifica-net-traces.svg") center/680px 440px repeat;
+ box-shadow:inset 0 0 15px rgba(0,0,0,.25)}
+.cm-counter-card-head{display:flex;gap:11px;align-items:center;margin-bottom:9px}
+.cm-counter-index{font-size:15px;color:#9df9ca;background:rgba(2,15,12,.9);
+ padding:8px;border:1px solid rgba(142,222,179,.26)}
+.cm-counter-card-head>div:nth-child(2){flex:1}
+.cm-counter-card h4{font-size:17px;color:#c7ffd7;letter-spacing:.05em;margin:2px 0}
+.cm-counter-card h4:before{display:none}
+.cm-counter-card-head small{font-size:11px;color:#92dcca}
+.cm-chance{text-align:right;flex:none}
+.cm-chance strong{display:block;font-size:27px;color:#c5ffd0;line-height:1.1}
+.cm-chance span{font-size:9px;letter-spacing:.1em;color:#89c5a6}
+.cm-chance-track{height:5px;background:rgba(92,160,117,.23);margin:6px 0 8px}
+.cm-chance-track i{display:block;height:100%;background:linear-gradient(90deg,#409e89,#b8ffcd)}
+.cm-chance-range{font-size:11px;color:#a7e0c2;margin-bottom:10px}
+.cm-card-columns,.cm-custom-eval-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cm-card-columns>div,.cm-custom-eval-grid>div{padding:9px 11px;min-width:0;
+ background:rgba(2,16,11,.75);border:1px solid rgba(117,205,169,.18)}
+.cm-card-columns h5,.cm-custom-eval-grid h5{font-size:11px;color:#a9fed0;margin:0 0 8px;letter-spacing:.08em}
+.cm-card-columns ul,.cm-custom-eval-grid ul{margin:0;padding-left:17px}
+.cm-card-columns li,.cm-custom-eval-grid li{color:#bfdcc9;font-size:11px;line-height:1.65;margin:3px 0}
+.cm-card-columns li small{color:#80cdbc;font-size:10px}
+.cm-build-caveat{color:#dfcb9e;font-size:11px;line-height:1.6;margin:11px 0 0}
+.cm-weakness-note{margin-top:12px;border-top:1px solid rgba(125,198,157,.2);
+ padding-top:9px;font-size:11px;color:#8cc0ab;line-height:1.6}
+.cm-custom-result{margin-top:16px;padding:14px;border:1px solid rgba(115,216,166,.32);
+ background:linear-gradient(140deg,rgba(7,33,20,.86),rgba(2,15,11,.93)),
+ url("../assets/pacifica-net-traces.svg") center/760px 500px repeat}
+.cm-custom-result p{font-size:11px;color:#b5d9c5;line-height:1.65}
+.cm-custom-active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+ padding-left:23px;margin:12px 0}
+.cm-custom-active li{font-size:11px;color:#bdf4cc;padding:4px 7px;line-height:1.5}
+.cm-bottom-note{font-size:9px;letter-spacing:.12em;text-align:right;padding:13px 4px;
+ color:#83cdb5;border-top:1px solid rgba(116,219,158,.23)}
+@media(max-width:950px){
+ .cm-observation-top{grid-template-columns:1fr 1fr}
+ .cm-observation-top label:first-child{grid-column:1/-1}
+}
+@media(max-width:650px){
+ .cm-observation-top,.cm-observed-grid,.cm-custom-top,.cm-custom-powers,
+ .cm-summary-grid,.cm-power-grid,.cm-card-columns,.cm-custom-eval-grid,
+ .cm-custom-active{grid-template-columns:1fr}
+ .cm-observation-top label:first-child{grid-column:auto}
+ .cm-actions button{flex:1}
+ .cm-actions .muted{flex:0 0 100%}
+ .cm-counter-card-head{gap:7px}
+ .cm-chance strong{font-size:22px}
+}
