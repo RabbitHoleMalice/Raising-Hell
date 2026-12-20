@@ -86,9 +86,9 @@ function focusCategories(text){
  const flags=[
   [/hit|damage|blast|burst|attack|strike|heavy|nuke|crit|shoot|gun|explod/, "Hit",1],
   [/burn|shock|chill|frost|freeze|corrode|debuff|drain|slow|weaken|rust/,"Weaken",1],
-  [/guard|shield|block|protect|defen|reflect|counter/,"Guard",1],
+  [/guard|shield|block|protect|defen|reflect|counter|firewall/,"Guard",1],
   [/heal|recover|regen|repair|leech|steal.*life/,"Heal",1],
-  [/blackwall|wall|breach/,"Wall",1],
+  [/blackwall|\bwall\b|breach/,"Wall",1],
   [/buff|boost|amplif|hasten|clock|speed/,"Boost",1],
   [/lock|control|stun|silenc|contain|jam|swap|vanish|cloak|stealth|invis|hide/,"Control",1]
  ];
@@ -100,6 +100,14 @@ function damageHint(text){
  if(!parts.length)return null;
  const n=parts.map(Number).filter(x=>Number.isFinite(x)&&x>=0&&x<=1000);
  return n.length?Math.max(...n):null;
+}
+function damagePowerSimilarity(amount,p){
+ if(amount==null)return 0;
+ const desc=String(p?.abilities||"");
+ const match=desc.match(/\bpower\s*(\d{1,3})\b/i);
+ if(!match)return 0;
+ const delta=Math.abs(Number(match[1])-amount);
+ return delta<=2?.5:delta<=8?.28:delta<=16?.13:0;
 }
 function inferType(source,observations,focus,damage,index){
  const types=TYPES.filter(name=>poolFor(name,source).length);
@@ -118,8 +126,8 @@ function inferType(source,observations,focus,damage,index){
    value+=favorable*.17;
   }
   if(damage!=null){
-   const withDamage=pool.filter(p=>/\bpower\s*\d+/.test(p.abilities||"")).length;
-   value+=withDamage/Math.max(1,pool.length)*.03;
+   const matching=pool.reduce((best,p)=>Math.max(best,damagePowerSimilarity(damage,p)),0);
+   value+=matching*.25;
   }
   return {type,value};
  }).sort((a,b)=>b.value-a.value);
@@ -180,12 +188,13 @@ function estimate(input,source=data()){
  const filled=matched.filter(m=>m.power).map(m=>({power:m.power,kind:"matched",confidence:m.confidence,from:m.text}));
  const remaining=Math.max(0,4-filled.length);
  const candidates=[];
- if(type&&focus&&remaining){
+ if(type&&(focus||damageValue!=null)&&remaining){
   for(const p of pool){
    if(taken.has(String(p.id))||usedLevels.has(Number(p.level)))continue;
    const catWeight=focusCategories(focus);
    const overlap=matchPower(focus,p,index);
-   const value=overlap*.7+(catWeight[p.category]||0)*.12;
+   const numeric=damagePowerSimilarity(damageValue,p);
+   const value=overlap*.7+(catWeight[p.category]||0)*.12+numeric*.8;
    if(value>.13)candidates.push({p,value});
   }
   candidates.sort((a,b)=>b.value-a.value);
@@ -193,11 +202,12 @@ function estimate(input,source=data()){
    if(filled.length>=4)break;
    if(usedLevels.has(Number(item.p.level)))continue;
    usedLevels.add(Number(item.p.level));taken.add(String(item.p.id));
-   filled.push({power:item.p,kind:"possible",confidence:Math.min(.38,item.value*.55),from:focus});
+   filled.push({power:item.p,kind:"possible",confidence:Math.min(.38,item.value*.55),from:focus||damage});
   }
  }
  const sourcePowers=filled.map(x=>x.power);
  const threats=focusCategories(focus+" "+damage+" "+descriptions.join(" "));
+ if(damageValue!=null)threats.Hit+=.8;
  for(const part of filled){
   if(part.power?.category)threats[part.power.category]+=
     part.kind==="matched"?(part.confidence>=.55?1:.65):.28;
