@@ -64,6 +64,24 @@ Recommendations use the existing 240-move catalog and verify each selected daemo
 
 The tool is **read-only**, with no changes to source powers, admin permissions, the Vault or Nanchon data. Future daemon types without documented moves remain excluded from firm recommendations. Results are comparative, not guaranteed combat outcomes.
 
+## Countermeasures // Enemy build reconstruction
+
+The former **Vault** tab is replaced by **Countermeasures**. Its original database tables and records remain intact: this release removes the Vault UI and handlers, **not the underlying inventory data**.
+
+**Enemy observation**: all seven input fields are optional: daemon type, four free-text descriptions of observed powers, the ability focus, and observed attack damage. A runner may enter any subset. If the entire form is blank, the tool asks for a clue instead of fabricating an opponent.
+
+**Enemy build inference**: the client compares observed text with every documented move's name and description (filtered by daemon type when known), maps likely ability categories, and identifies a tentative doctrine and up to four active power slots. Similarity percentages are text-match strength, **not** empirical identification confidence. Unobserved or low-confidence slots remain visibly unknown.
+
+**Counter-build recommendations**: the engine compares published daemon type advantages, the enemy's documented threats, power descriptions and mechanic-level counters (e.g., removing buffs, clearing conditions, disrupting an attack, revealing vanished enemies). It proposes up to three viable legal four-power configurations. These may be different doctrines for one daemon or several daemon types, depending on evidence and effectiveness.
+
+**Custom build evaluation**: select your daemon, up to four known power choices and/or a doctrine. The page tests that configuration against the estimated enemy and shows strengths, vulnerabilities, an illustrative percentage and a confidence-sensitive range. Unknown tactics can be noted but are not silently counted as documented abilities. Multiple powers from the same level are rejected because the game offers one move decision per level.
+
+**Percentage disclaimer**: reported "success" figures are **heuristic comparison scores expressed as illustrative percentages**. They are not trained on measured game results, not actual statistical win probabilities, and cannot account for all encounter variables. A wide estimate range is displayed when enemy intelligence is incomplete.
+
+**Privacy / data integrity**: Countermeasures uses the existing public, read-only power catalog in the browser. Observation text, inference results and custom tests are not submitted to Supabase or persisted. The original Vault records, power library, doctrines, manual overrides and Nanchon records are untouched.
+
+Detailed rules and examples are in [Countermeasures methodology](docs/COUNTERMEASURES.md).
+
 ## Source synchronization and manual editing
 The **Data** page includes authenticated actions to:
 - Fetch the current `Daemon Powers` Google spreadsheet from its public CSV export through the `raising-hell-sheet-sync` Edge Function.
