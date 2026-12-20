@@ -148,7 +148,7 @@ function descriptionMatch(observations,pool,index){
  }).sort((a,b)=>b.top-a.top);
  const used=new Set(),levels=new Set(),assigned=[];
  for(const claim of claims){
-  const pick=claim.matches.find(x=>x.similarity>=.19&&!used.has(String(x.p.id))&&!levels.has(Number(x.p.level)));
+  const pick=claim.matches.find(x=>x.similarity>=.23&&!used.has(String(x.p.id))&&!levels.has(Number(x.p.level)));
   if(pick){
    used.add(String(pick.p.id));levels.add(Number(pick.p.level));
    assigned.push({text:claim.text,position:claim.i,power:pick.p,confidence:pick.similarity,kind:"matched",
@@ -158,6 +158,7 @@ function descriptionMatch(observations,pool,index){
  return assigned.sort((a,b)=>a.position-b.position);
 }
 function enemyDoctrine(powers,source,focus){
+ if(!powers.length&&!String(focus||"").trim())return "";
  const profiles=source.buildProfiles||[];
  if(!profiles.length)return "";
  const fc=focusCategories(focus),s=String(focus||"").toLowerCase();
@@ -195,7 +196,7 @@ function estimate(input,source=data()){
    const overlap=matchPower(focus,p,index);
    const numeric=damagePowerSimilarity(damageValue,p);
    const value=overlap*.7+(catWeight[p.category]||0)*.12+numeric*.8;
-   if(value>.13)candidates.push({p,value});
+   if(value>.23)candidates.push({p,value});
   }
   candidates.sort((a,b)=>b.value-a.value);
   for(const item of candidates){
