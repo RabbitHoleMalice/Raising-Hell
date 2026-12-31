@@ -1,0 +1,131 @@
+/* Papa Legba welcome gate // VDB protected record
+   Design based on the approved Raising Hell splash preview.
+   SOURCE / CREATOR: jⒶ883rw0c%7C<
+   Scope is limited to the splash page; existing sections retain their styling. */
+body[data-page="splash"] {
+ --pacifica-panel-motif:url("../assets/pacifica-divine-circuit.svg");
+ --pacifica-left-mark:url("../assets/pacifica-open-gateway.svg");
+ --pacifica-right-mark:url("../assets/pacifica-guardian-crossroads.svg");
+ --pacifica-left-title:"OPEN GATEWAY // KEEPER OF THE CROSSROADS";
+ --pacifica-right-title:"GUARDIAN AT THE CROSSROADS // VDB PROTECTED SUBNET";
+}
+#returnToSplash { font:inherit; font-size:13px; cursor:pointer; }
+#returnToSplash:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+.splash-home-link { color:inherit; text-decoration:none; }
+.splash-home-link:hover,.splash-home-link:focus-visible { color:#d5ffdc; text-shadow:0 0 12px rgba(105,255,122,.4); }
+#page-splash { width:min(1090px,100%); margin:11px auto 0; }
+#page-splash .splash-breadcrumb {
+ color:rgba(103,231,210,.52);font-size:10px;letter-spacing:.19em;
+ margin:0 1px 9px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+#page-splash .splash-access-chip {
+ font-size:9px;color:rgba(183,255,74,.85);letter-spacing:.1em;
+ border:1px solid rgba(105,255,122,.32);padding:6px 9px;background:rgba(5,20,10,.83)
+}
+#page-splash .splash-gateway-panel {
+ position:relative;overflow:hidden;min-height:525px;padding:33px 49px 30px;
+ border:1px solid rgba(105,255,122,.42);
+ background:linear-gradient(135deg,rgba(105,255,122,.025),transparent 27%),
+   linear-gradient(180deg,rgba(7,21,14,.96),rgba(2,8,5,.97)),
+   url("../assets/pacifica-net-traces.svg") center/900px 580px repeat;
+ box-shadow:0 0 18px rgba(105,255,122,.17),0 0 44px rgba(103,231,210,.05),inset 0 0 36px rgba(0,0,0,.65);
+ clip-path:polygon(0 0,calc(100% - 17px) 0,100% 17px,100% 100%,16px 100%,0 calc(100% - 16px))
+}
+#page-splash .splash-gateway-panel:before {
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;
+ background:linear-gradient(90deg,var(--green),var(--green)) 0 0/34px 1px no-repeat,
+ linear-gradient(var(--green),var(--green)) 0 0/1px 34px no-repeat,
+ linear-gradient(90deg,var(--cyan),var(--cyan)) 100% 100%/34px 1px no-repeat,
+ linear-gradient(var(--cyan),var(--cyan)) 100% 100%/1px 34px no-repeat
+}
+#page-splash .splash-gateway-panel:after {
+ content:"";position:absolute;right:17px;top:17px;width:84px;height:110px;opacity:.13;
+ background:linear-gradient(75deg,transparent 25%,rgba(103,231,210,.55) 25% 26%,transparent 26% 74%,rgba(103,231,210,.55) 74% 75%,transparent 75%);
+ border:1px solid rgba(103,231,210,.45);transform:skewY(6deg);pointer-events:none
+}
+#page-splash .splash-panel-veve{
+ position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+ width:390px;height:490px;opacity:.09;pointer-events:none;
+ background:url("../assets/pacifica-divine-circuit.svg") center/contain no-repeat;
+ filter:drop-shadow(0 0 30px rgba(105,255,122,.3))
+}
+#page-splash .splash-headerline{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding-bottom:17px;border-bottom:1px solid rgba(130,234,190,.18);position:relative
+}
+#page-splash .splash-eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.17em}
+#page-splash .splash-status{color:rgba(155,226,191,.67);font-size:10px;letter-spacing:.1em}
+#page-splash .splash-status:before{content:"●";color:var(--green);margin-right:8px;text-shadow:0 0 9px var(--green)}
+#page-splash .splash-gateway-heading{display:flex;align-items:center;gap:22px;margin:23px 0 12px;position:relative}
+#page-splash .splash-small-symbol {
+ width:80px;height:110px;flex:0 0 80px;opacity:.88;
+ background:url("../assets/pacifica-open-gateway.svg") center/contain no-repeat;
+ filter:drop-shadow(0 0 7px rgba(114,253,186,.33))
+}
+#page-splash .splash-kicker{font-size:10px;color:#86dfd2;letter-spacing:.2em;margin-bottom:8px}
+#page-splash .splash-gateway-heading h2 {
+ font-size:29px;line-height:1.13;letter-spacing:.11em;color:#c4ffd3;
+ text-shadow:0 0 12px rgba(105,255,122,.22);margin:0
+}
+#page-splash .splash-desc{font-size:11px;letter-spacing:.08em;color:#82bda0;margin-top:7px}
+#page-splash .splash-access-statement {
+ position:relative;margin:0 0 19px;padding:20px 22px;
+ background:rgba(3,22,13,.80);border:1px solid rgba(132,218,167,.35);border-left:3px solid var(--green)
+}
+#page-splash .splash-access-statement p {
+ color:#d4ffe0;font-size:17px;font-weight:700;line-height:1.58;letter-spacing:.005em;margin:0
+}
+#page-splash .splash-notice-list {
+ display:grid;grid-template-columns:1fr;gap:1px;
+ border:1px solid rgba(119,204,165,.22);background:rgba(106,218,150,.16)
+}
+#page-splash .splash-notice {
+ display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;
+ min-height:65px;background:rgba(3,17,12,.95);padding:11px 15px
+}
+#page-splash .splash-notice-num {
+ font-size:14px;color:#73e3c6;font-weight:700;text-align:center;
+ border-right:1px solid rgba(103,231,210,.25);padding-right:11px
+}
+#page-splash .splash-notice p{
+ font-size:14px;line-height:1.5;letter-spacing:.005em;color:#ccead5;margin:0
+}
+#page-splash .splash-notice:last-child{background:rgba(9,27,18,.97)}
+#page-splash .splash-notice:last-child p{color:#caf0de}
+#page-splash .splash-notice:last-child .splash-notice-num{color:#c5ef8c}
+#page-splash .splash-provenance {
+ position:relative;margin:15px 0 0;padding:17px 21px 18px;
+ border:1px solid rgba(103,231,210,.23);
+ background:linear-gradient(145deg,rgba(4,22,16,.89),rgba(1,12,9,.85))
+}
+#page-splash .splash-provenance-title {
+ display:flex;align-items:center;gap:10px;color:#74c6be;font-size:10px;letter-spacing:.16em;margin-bottom:9px
+}
+#page-splash .splash-provenance-title:before{content:"◆";font-size:7px;color:#7dfbb5}
+#page-splash .splash-provenance p{
+ font-size:10.5px;line-height:1.8;color:#a2c7b1;margin:0;letter-spacing:.005em
+}
+#page-splash .splash-footer {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin:14px 0 0;color:rgba(111,177,143,.61);font-size:9px;letter-spacing:.10em
+}
+@media(max-width:1050px){
+ #page-splash {width:min(960px,100%)}
+ #page-splash .splash-gateway-panel{padding:28px 33px}
+}
+@media(max-width:680px){
+ #page-splash{margin-top:8px}
+ #page-splash .splash-gateway-panel{padding:19px 18px;min-height:0}
+ #page-splash .splash-gateway-heading{gap:14px;margin:20px 0 12px}
+ #page-splash .splash-small-symbol{width:50px;height:78px;flex-basis:50px}
+ #page-splash .splash-gateway-heading h2{font-size:21px}
+ #page-splash .splash-status{display:none}
+ #page-splash .splash-access-statement{padding:15px 16px}
+ #page-splash .splash-access-statement p{font-size:15px}
+ #page-splash .splash-notice{grid-template-columns:25px 1fr;gap:8px;padding:10px 8px}
+ #page-splash .splash-notice-num{font-size:12px;padding-right:5px}
+ #page-splash .splash-notice p{font-size:12px}
+ #page-splash .splash-provenance{padding:14px}
+ #page-splash .splash-provenance p{font-size:10px}
+ #page-splash .splash-footer{flex-direction:column;align-items:flex-start;line-height:1.6}
+}
