@@ -46,13 +46,27 @@
   const esc = s => String(s ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const pairKey = (a,b) => [a||'',b||''].sort().join('|');
 
-  document.querySelectorAll('.nav-btn[data-page]').forEach(btn => btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-btn[data-page]').forEach(b => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${btn.dataset.page}`));
-    document.body.dataset.page = btn.dataset.page;
-  }));
-
-  document.body.dataset.page = 'library';
+  // Papa Legba is the default landing page. Each button maps to an existing
+  // page, while hash URLs allow direct navigation and browser Back/Forward.
+  const pageIds = new Set(['splash','library','entry','data','countermeasures','synergy']);
+  function showPage(requested, updateUrl = false) {
+    const page = pageIds.has(requested) ? requested : 'splash';
+    document.querySelectorAll('.nav-btn[data-page]').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.page === page));
+    document.querySelectorAll('.page').forEach(section =>
+      section.classList.toggle('active', section.id === `page-${page}`));
+    document.body.dataset.page = page;
+    if (updateUrl && window.location.hash !== `#${page}`)
+      window.history.pushState(null, '', `#${page}`);
+    window.scrollTo?.({top: 0, behavior: 'instant'});
+  }
+  document.querySelectorAll('.nav-btn[data-page]').forEach(btn =>
+    btn.addEventListener('click', () => showPage(btn.dataset.page, true)));
+  const homeButton = document.getElementById('returnToSplash');
+  if (homeButton) homeButton.addEventListener('click', () => showPage('splash', true));
+  window.addEventListener('popstate', () => showPage(window.location.hash.slice(1)));
+  window.addEventListener('hashchange', () => showPage(window.location.hash.slice(1)));
+  showPage(window.location.hash.slice(1));
 
   const categoryOptions = ['', 'Hit','Weaken','Guard','Heal','Wall','Boost','Control'];
   const powerFields = $('powerFields');
