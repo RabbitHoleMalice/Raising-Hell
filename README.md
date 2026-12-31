@@ -114,6 +114,14 @@ The Entry page uses the same username/password login as Nanchon and accepts:
 - Power 2 / Abilities / Category
 - Power 3 / Abilities / Category
 
+## Papa Legba landing page
+
+The application opens by default on the **Papa Legba Access Protocol** splash page, based on the approved preview. The splash repeats the VDB access/use restrictions and the in-character provenance notice, including the exception that VDB members may use review-access information in character.
+
+The shared navigation header continues to open the **Library**, **Entry**, **Data**, **Countermeasures**, and **Synergy** pages. The Raising Hell title/logo returns to the splash. Direct hash links such as `#library`, `#entry`, `#data`, `#countermeasures`, and `#synergy` work, with browser Back/Forward support.
+
+The IP logging sentence on this page is **notice text only**; this UI update does not implement new telemetry, IP collection, login logging, or access-control policies. Existing Nanchon/Supabase authentication and permissions are unchanged.
+
 ## Deployment
 The static frontend deploys to GitHub Pages from `.github/workflows/pages.yml`.
 
